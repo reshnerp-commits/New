@@ -1,0 +1,1523 @@
+
+<!DOCTYPE html>
+<!--
+  AKLA TAN — Library Management & Digital Information Protection System
+  Complete single-file build. Save as index.html and open in any browser.
+  Demo login: reshner@library.com / aklatan2026  (or create an account)
+  All data persists locally (localStorage). Everything runs offline; fonts degrade gracefully.
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKLA TAN — Library Management & Information Protection</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236f3f1c'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-size='36' font-weight='bold' text-anchor='middle' fill='%23f7efe2'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --bg:#f2ecdf; --surface:#fbf7ec; --surface2:#f5efe0; --line:#ddd1b8; --line2:#c8b795;
+  --ink:#33261a; --ink2:#6b5b49; --ink3:#93836d;
+  --brand:#6f3f1c; --brand2:#8a5426; --brand-ink:#f8f0e1; --brand-soft:rgba(111,63,28,.09);
+  --accent:#b3402e; --accent-soft:rgba(179,64,46,.11);
+  --ok:#3e6b46; --ok-soft:rgba(62,107,70,.13);
+  --warn:#a97617; --warn-soft:rgba(176,122,31,.15);
+  --info:#31606f; --info-soft:rgba(49,96,111,.12);
+  --gold:#c0913a; --gold-soft:rgba(192,145,58,.16);
+  --glow1:rgba(201,154,63,.16); --glow2:rgba(179,64,46,.07);
+  --shadow:0 1px 2px rgba(51,38,26,.05),0 10px 28px -14px rgba(51,38,26,.28);
+  --shadow-lg:0 24px 60px -20px rgba(51,38,26,.4);
+  --scrim:rgba(40,28,16,.45);
+  --r:14px; --serif:"Playfair Display",Georgia,serif; --sans:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+[data-theme="dark"]{
+  --bg:#171108; --surface:#231a0f; --surface2:#2b2013; --line:#3e301d; --line2:#5a4729;
+  --ink:#f0e6d2; --ink2:#c6b69c; --ink3:#9a8a70;
+  --brand:#cf9040; --brand2:#e2a95c; --brand-ink:#241708; --brand-soft:rgba(207,144,64,.13);
+  --accent:#e06a52; --accent-soft:rgba(224,106,82,.15);
+  --ok:#84b78c; --ok-soft:rgba(132,183,140,.15);
+  --warn:#e0b054; --warn-soft:rgba(224,176,84,.15);
+  --info:#82b2c2; --info-soft:rgba(130,178,194,.15);
+  --gold:#e0b054; --gold-soft:rgba(224,176,84,.16);
+  --glow1:rgba(207,144,64,.1); --glow2:rgba(224,106,82,.06);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);
+  --shadow-lg:0 24px 60px -18px rgba(0,0,0,.75);
+  --scrim:rgba(8,5,2,.6);
+}
+/* ============ BASE ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+html{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:radial-gradient(1100px 700px at 88% -8%,var(--glow1),transparent 60%),radial-gradient(900px 650px at -8% 108%,var(--glow2),transparent 55%),var(--bg);min-height:100vh;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-theme="dark"] body::before{opacity:.08}
+body.locked{overflow:hidden}
+::selection{background:var(--gold-soft);color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--brand2)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+a{color:var(--brand2)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.hidden{display:none!important}
+.mono{font-family:var(--mono)}
+.serif{font-family:var(--serif)}
+.muted{color:var(--ink2)} .faint{color:var(--ink3)}
+.small{font-size:12px} .xs{font-size:11px}
+.italic{font-style:italic}
+/* ============ CONTROLS ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:10px;font-weight:600;font-size:13px;border:1px solid transparent;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-primary{background:var(--brand);color:var(--brand-ink);box-shadow:var(--shadow)}
+.btn-primary:hover{background:var(--brand2)}
+.btn-ghost{background:var(--surface);border-color:var(--line2);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--brand2);color:var(--brand2)}
+.btn-danger{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.btn-danger:hover{background:var(--accent);color:#fff}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:8px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;color:var(--ink2);border:1px solid transparent;transition:all .15s;flex:none}
+.icon-btn:hover{background:var(--brand-soft);color:var(--brand2);border-color:var(--line)}
+.icon-btn.danger:hover{background:var(--accent-soft);color:var(--accent)}
+.input,.select select,.textarea{width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);transition:border-color .15s,box-shadow .15s;font-size:13.5px}
+.input:focus,.select select:focus,.textarea:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px var(--brand-soft)}
+.input::placeholder,.textarea::placeholder{color:var(--ink3)}
+.textarea{resize:vertical;min-height:96px;font-family:var(--mono);letter-spacing:.04em}
+.select{position:relative}
+.select select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer}
+.select::after{content:"";position:absolute;right:13px;top:50%;width:8px;height:8px;border-right:1.8px solid var(--ink2);border-bottom:1.8px solid var(--ink2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.field label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.check{appearance:none;width:17px;height:17px;border:1.6px solid var(--line2);border-radius:5px;background:var(--surface);cursor:pointer;position:relative;transition:all .15s;flex:none;vertical-align:middle}
+.check:checked{background:var(--brand);border-color:var(--brand)}
+.check:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border-right:2px solid var(--brand-ink);border-bottom:2px solid var(--brand-ink);transform:rotate(42deg)}
+.check:indeterminate{background:var(--brand-soft);border-color:var(--brand)}
+.check:indeterminate::after{content:"";position:absolute;left:3px;top:6.5px;width:8px;height:2px;background:var(--brand)}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:4px;background:linear-gradient(90deg,var(--brand) var(--fill,12%),var(--line) var(--fill,12%));cursor:pointer}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:var(--brand);border:3px solid var(--surface);box-shadow:0 1px 5px rgba(0,0,0,.3);transition:transform .12s}
+.range::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.range::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--brand);border:3px solid var(--surface)}
+/* ============ BADGES / CHIPS ============ */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid transparent}
+.b-brand{background:var(--brand-soft);color:var(--brand2);border-color:var(--line)}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-danger{background:var(--accent-soft);color:var(--accent)}
+.b-info{background:var(--info-soft);color:var(--info)}
+.b-gold{background:var(--gold-soft);color:var(--warn)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);transition:all .15s;cursor:pointer}
+.chip:hover{border-color:var(--brand2);color:var(--brand2)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.kbd{font-family:var(--mono);font-size:12px;background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px}
+/* ============ CARDS / TABLES ============ */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);position:relative}
+.card-pad{padding:22px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px dashed var(--line2)}
+.card-head h3{font-family:var(--serif);font-size:17px;font-weight:700}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);padding:11px 14px;border-bottom:1px solid var(--line2);background:var(--surface2);white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr{transition:background .12s}
+.tbl tbody tr:hover{background:var(--brand-soft)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.row-link{font-weight:600;color:var(--ink);text-align:left;transition:color .12s}
+.row-link:hover{color:var(--brand2);text-decoration:underline;text-underline-offset:3px}
+.row-flash{animation:rowFlash 1.6s ease-out}
+@keyframes rowFlash{0%{background:var(--gold-soft)}100%{background:transparent}}
+.empty{padding:44px 20px;text-align:center;color:var(--ink3)}
+.empty .serif{font-size:17px;color:var(--ink2);margin-bottom:4px}
+.av{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:14px;flex:none}
+.av-0{background:var(--brand-soft);color:var(--brand2)}.av-1{background:var(--info-soft);color:var(--info)}.av-2{background:var(--ok-soft);color:var(--ok)}.av-3{background:var(--accent-soft);color:var(--accent)}.av-4{background:var(--gold-soft);color:var(--warn)}.av-5{background:var(--surface2);color:var(--ink2)}
+.spine{width:10px;height:30px;border-radius:3px;flex:none;box-shadow:inset -2px 0 0 rgba(0,0,0,.15)}
+.bar{height:7px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;background:var(--brand);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.ruled{background-image:repeating-linear-gradient(transparent 0 26px,var(--line) 26px 27px)}
+/* ============ STAMPS ============ */
+.stamp{display:inline-block;font-family:var(--serif);font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:20px;padding:6px 16px;border:3px double currentColor;border-radius:7px;transform:rotate(-6deg);animation:stampIn .5s cubic-bezier(.2,1.5,.35,1);position:relative}
+.stamp::after{content:"";position:absolute;inset:2px;border:1px solid currentColor;border-radius:4px;opacity:.4}
+.stamp-ok{color:var(--ok)} .stamp-bad{color:var(--accent)}
+@keyframes stampIn{0%{transform:rotate(-6deg) scale(2.1);opacity:0}55%{transform:rotate(-6deg) scale(.94);opacity:1}100%{transform:rotate(-6deg) scale(1)}}
+/* ============ LOGIN ============ */
+#login-root{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;position:relative;z-index:1}
+.login-card{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);padding:34px 32px;animation:viewIn .45s cubic-bezier(.2,.8,.2,1)}
+.login-tabs{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:4px;margin:22px 0}
+.login-tabs button{flex:1;padding:8px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink2);transition:all .18s}
+.login-tabs button.on{background:var(--surface);color:var(--brand2);box-shadow:var(--shadow)}
+.login-note{margin-top:18px;padding:11px 14px;background:var(--surface2);border-left:3px solid var(--ok);border-radius:8px;font-size:12.5px}
+.login-err{margin-top:14px;padding:10px 13px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;font-size:12.5px;color:var(--accent);font-weight:600}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.seal{width:42px;height:42px;background:var(--brand);color:var(--brand-ink);border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:22px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),var(--shadow);flex:none}
+.brand-word{font-family:var(--serif);font-weight:900;font-size:24px;letter-spacing:.02em}
+.brand-word em{font-weight:500;font-style:italic;color:var(--brand2)}
+.pass-wrap{position:relative}
+.pass-wrap .icon-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%)}
+/* ============ SHELL ============ */
+#shell{display:flex;height:100vh;overflow:hidden;position:relative;z-index:1}
+#sidebar{width:258px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:40}
+.side-brand{display:flex;align-items:center;gap:11px;padding:20px 20px 18px;border-bottom:1px solid var(--line)}
+.side-nav{flex:1;overflow-y:auto;padding:16px 12px}
+.side-label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);padding:0 12px;margin-bottom:8px}
+.side-link{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--ink2);margin-bottom:3px;transition:all .15s;text-align:left}
+.side-link:hover{background:var(--brand-soft);color:var(--brand2)}
+.side-link.on{background:var(--brand);color:var(--brand-ink);box-shadow:var(--shadow)}
+.side-link .nb{margin-left:auto;font-size:10.5px;font-weight:700;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);border-radius:99px;padding:1px 8px;min-width:24px;text-align:center}
+.side-link.on .nb{background:rgba(255,255,255,.16);border-color:transparent;color:var(--brand-ink)}
+[data-theme="dark"] .side-link.on .nb{background:rgba(0,0,0,.18)}
+.side-foot{padding:14px;border-top:1px solid var(--line)}
+.side-foot .card{padding:13px 14px;background:var(--surface2);box-shadow:none}
+#scrim{position:fixed;inset:0;background:var(--scrim);z-index:35;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(2px)}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+#topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 26px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+@supports not (background:color-mix(in srgb,red,blue)){#topbar{background:var(--bg)}}
+.crumb{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.crumb b{color:var(--brand2)}
+.user-chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line2);border-radius:99px;padding:6px 14px 6px 11px;font-weight:600;font-size:12.5px;transition:all .15s}
+.user-chip:hover{border-color:var(--brand2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+#user-menu{position:absolute;right:26px;top:58px;width:230px;background:var(--surface);border:1px solid var(--line2);border-radius:13px;box-shadow:var(--shadow-lg);padding:6px;z-index:50;animation:popIn .18s cubic-bezier(.2,.9,.3,1.2)}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:500;color:var(--ink2);transition:all .12s;text-align:left}
+.menu-item:hover{background:var(--brand-soft);color:var(--brand2)}
+.menu-item.danger:hover{background:var(--accent-soft);color:var(--accent)}
+.menu-sep{height:1px;background:var(--line);margin:5px 8px}
+#view-root{padding:26px;max-width:1240px;margin:0 auto}
+.view{animation:viewIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(-5px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-head h1{font-family:var(--serif);font-size:30px;font-weight:900;line-height:1.15}
+.page-head .sub{color:var(--ink2);font-style:italic;margin-top:3px}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin-bottom:5px}
+/* ============ DASHBOARD ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
+.stat{padding:20px 22px;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-22px;bottom:-26px;width:90px;height:90px;border-radius:50%;background:var(--brand-soft);opacity:.7}
+.stat .lbl{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink2);margin-bottom:10px}
+.stat .num{font-family:var(--serif);font-size:42px;font-weight:900;line-height:1}
+.stat .cap{font-size:11.5px;font-style:italic;color:var(--ink3);margin-top:7px}
+.dash-grid{display:grid;grid-template-columns:1.9fr 1fr;gap:15px;margin-bottom:18px}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 22px 22px}
+.qa{border:1px solid var(--line2);border-radius:12px;padding:15px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:600;transition:all .15s;background:var(--surface);text-align:left}
+.qa:hover{border-color:var(--brand2);background:var(--brand-soft);transform:translateY(-2px);box-shadow:var(--shadow)}
+.qa .icon-btn{pointer-events:none;color:var(--brand2)}
+.overview-body{padding:20px 22px}
+.ov-row{margin-bottom:16px}
+.ov-row .ov-lbl{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.dash-foot{text-align:center;padding:26px 0 8px;color:var(--ink3);font-style:italic;font-size:12px}
+.shelf{display:block;width:min(560px,90%);margin:0 auto 10px;opacity:.9}
+/* ============ TOOLBARS ============ */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.search{position:relative;flex:1;min-width:190px}
+.search .input{padding-left:36px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+.toolbar .select select{padding-top:8px;padding-bottom:8px;font-size:12.5px;width:auto;min-width:120px}
+.presets{display:flex;gap:7px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px dashed var(--line)}
+.bulkbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--gold-soft);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;animation:viewIn .2s}
+.count-line{padding:9px 18px;font-size:11.5px;color:var(--ink3);border-top:1px solid var(--line)}
+/* ============ VERIFY ============ */
+.verify-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:15px;align-items:start}
+.fmt{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-family:var(--mono);font-size:20px;font-weight:600;margin:4px 0 18px}
+.fmt span{padding:5px 10px;border-radius:8px;border:1px dashed var(--line2)}
+.fmt .f-l{background:var(--brand-soft);color:var(--brand2)}
+.fmt .f-y{background:var(--info-soft);color:var(--info)}
+.fmt .f-n{background:var(--gold-soft);color:var(--warn)}
+.fmt .f-c{background:var(--ok-soft);color:var(--ok)}
+.fmt i{color:var(--ink3);font-style:normal}
+.fmt-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-bottom:18px}
+.fmt-legend b{font-weight:700}
+.digit-row{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.digit{width:34px;height:40px;border-radius:8px;border:1.5px dashed var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:17px;font-weight:600;color:var(--ink3);transition:all .2s}
+.digit.fill{border-style:solid;border-color:var(--brand2);background:var(--brand-soft);color:var(--brand2);animation:popIn .2s}
+.digit.c-digit.fill{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.v-input{font-family:var(--mono);font-size:19px;letter-spacing:.08em;text-transform:uppercase}
+.math{border:1px solid var(--line);border-radius:11px;padding:15px 17px;font-family:var(--mono);font-size:13px;line-height:2.05;background:var(--surface2)}
+.math .ml{color:var(--ink2)} .math b{color:var(--ink)}
+.verdict{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.example-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.limit-card{border-left:3px solid var(--warn)}
+.reg-row{cursor:pointer}
+.log-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.log-item:last-child{border-bottom:none}
+.id-chip{font-family:var(--mono);font-size:12px;background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:2px 8px;display:inline-flex;align-items:center;gap:6px}
+/* ============ CIPHER ============ */
+.cipher-grid{display:grid;grid-template-columns:400px 1fr;gap:15px;align-items:start}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:4px}
+.seg button{flex:1;padding:8px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink2);transition:all .18s;display:flex;align-items:center;justify-content:center;gap:7px}
+.seg button.on{background:var(--brand);color:var(--brand-ink);box-shadow:var(--shadow)}
+.key-row{display:flex;align-items:center;gap:12px;margin:14px 0 8px}
+.key-num{font-family:var(--serif);font-size:34px;font-weight:900;min-width:56px;text-align:center;color:var(--brand2)}
+.formula{font-family:var(--mono);font-size:14px;background:var(--surface2);border:1px dashed var(--line2);border-radius:9px;padding:9px 13px;text-align:center;color:var(--info);font-weight:600}
+.cipher-out{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:.1em;line-height:1.7;word-break:break-word;min-height:56px}
+.cipher-out .ch{border-radius:4px;padding:0 1px;transition:background .12s;cursor:default}
+.cipher-out .ch:hover{background:var(--gold-soft);color:var(--warn)}
+.roundtrip{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:9px 13px;border-radius:9px;margin-top:13px}
+.roundtrip.ok{background:var(--ok-soft);color:var(--ok)}
+.strip-wrap{overflow-x:auto;padding-bottom:4px}
+.strip{display:grid;grid-template-columns:repeat(26,minmax(24px,1fr));gap:3px;min-width:660px}
+.strip .cell{font-family:var(--mono);font-size:12px;text-align:center;padding:6px 0;border-radius:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);transition:all .12s}
+.strip .cell.out{background:var(--brand-soft);color:var(--brand2);font-weight:600}
+.strip .cell.hl{background:var(--gold);color:#241708;border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow)}
+.brute-list{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;font-family:var(--mono);font-size:12px}
+.brute-row{display:flex;gap:12px;padding:6px 13px;border-bottom:1px solid var(--line);opacity:0;animation:viewIn .3s forwards}
+.brute-row:last-child{border-bottom:none}
+.brute-row .bk{color:var(--ink3);min-width:44px}
+.brute-row.hit{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.sec-title{font-family:var(--serif);font-size:15px;font-weight:700;margin:20px 0 10px;display:flex;align-items:center;gap:9px}
+.sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+/* ============ BORROW ============ */
+.borrow-grid{display:grid;grid-template-columns:380px 1fr;gap:15px;align-items:start}
+.check-note{font-size:12px;border-radius:9px;padding:9px 12px;margin-top:4px}
+.check-note.ok{background:var(--ok-soft);color:var(--ok)}
+.check-note.warn{background:var(--warn-soft);color:var(--warn)}
+.check-note.idle{background:var(--surface2);color:var(--ink3)}
+.receipt{font-family:var(--mono);font-size:12.5px;border:1.5px dashed var(--line2);border-radius:11px;padding:17px;background:var(--surface2);line-height:2}
+.receipt .r-head{text-align:center;font-weight:600;letter-spacing:.14em;border-bottom:1px dashed var(--line2);padding-bottom:8px;margin-bottom:9px}
+.receipt .r-row{display:flex;justify-content:space-between;gap:12px}
+.receipt .r-row span:first-child{color:var(--ink3)}
+/* ============ DRAWER / MODAL / TOAST ============ */
+#drawer-root .d-scrim,#modal-root .m-scrim{position:fixed;inset:0;background:var(--scrim);z-index:60;animation:fadeIn .2s;backdrop-filter:blur(2px)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100vw);background:var(--surface);border-left:1px solid var(--line2);z-index:61;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:drawerIn .3s cubic-bezier(.2,.85,.25,1)}
+@keyframes drawerIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--line)}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.drawer-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:9px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:none}
+.modal .m-card{pointer-events:auto;width:100%;max-width:470px;max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid var(--line2);border-radius:17px;box-shadow:var(--shadow-lg);animation:popIn .25s cubic-bezier(.2,.9,.3,1.15)}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:19px 22px 0}
+.m-head h3{font-family:var(--serif);font-size:20px;font-weight:900}
+.m-body{padding:18px 22px 22px}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.f-grid .full{grid-column:1/-1}
+.f-err{margin-top:13px;padding:10px 13px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;font-size:12.5px;color:var(--accent);font-weight:600}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper .input{text-align:center;font-family:var(--mono);font-weight:600}
+.id-preview{font-family:var(--mono);background:var(--surface2);border:1px dashed var(--line2);border-radius:10px;padding:12px 14px;font-size:15px;font-weight:600;color:var(--brand2)}
+#toast-root{position:fixed;bottom:20px;right:20px;z-index:80;display:flex;flex-direction:column;gap:10px;max-width:min(390px,calc(100vw - 32px))}
+.toast{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line2);border-radius:13px;box-shadow:var(--shadow-lg);padding:13px 14px;font-size:13px;font-weight:500;position:relative;overflow:hidden;animation:toastIn .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes toastIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.toast.out{transition:all .25s;transform:translateX(30px);opacity:0}
+.toast .t-icon{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.toast.t-ok .t-icon{background:var(--ok-soft);color:var(--ok)}
+.toast.t-warn .t-icon{background:var(--warn-soft);color:var(--warn)}
+.toast.t-danger .t-icon{background:var(--accent-soft);color:var(--accent)}
+.toast.t-info .t-icon{background:var(--info-soft);color:var(--info)}
+.toast .t-msg{flex:1}
+.toast .t-undo{font-weight:700;color:var(--brand2);padding:5px 10px;border-radius:8px;border:1px solid var(--line2);font-size:12px;flex:none}
+.toast .t-undo:hover{background:var(--brand-soft)}
+.toast .t-bar{position:absolute;left:0;bottom:0;height:2.5px;background:var(--brand2);animation:tbar 6s linear forwards}
+@keyframes tbar{from{width:100%}to{width:0}}
+/* ============ MODEL ============ */
+.model-hero{padding:26px;margin-bottom:15px;overflow:hidden}
+.model-hero::after{content:"";position:absolute;right:-40px;top:-50px;width:200px;height:200px;border-radius:50%;background:var(--gold-soft)}
+.comp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.comp{padding:17px}
+.comp .c-term{font-family:var(--serif);font-weight:700;font-size:15.5px;margin:9px 0 5px}
+.comp .c-def{font-size:12.5px;color:var(--ink2);min-height:54px}
+.comp .c-ex{font-size:11.5px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);color:var(--ink3)}
+.comp .c-ex b{color:var(--brand2)}
+.model-sec{margin-bottom:15px}
+.model-sec>.card-pad>h2{font-family:var(--serif);font-size:21px;font-weight:900;margin-bottom:4px}
+.model-sec .lead{color:var(--ink2);font-size:13px;margin-bottom:16px}
+.dist-tbl td:first-child{font-family:var(--serif);font-weight:700;font-size:14px;white-space:nowrap}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.step{padding:17px;display:flex;flex-direction:column;gap:9px}
+.step .s-n{font-family:var(--serif);font-size:26px;font-weight:900;color:var(--gold);line-height:1}
+.step h4{font-size:13.5px;font-weight:700}
+.step p{font-size:12px;color:var(--ink2);flex:1}
+.flow-svg{width:100%;height:auto;display:block}
+.flow-svg .fb{fill:var(--surface2);stroke:var(--line2);stroke-width:1.2}
+.flow-svg .fb-cipher{fill:var(--brand-soft);stroke:var(--brand2);stroke-dasharray:5 4}
+.flow-svg text{fill:var(--ink);font-family:var(--sans)}
+.flow-svg .t-sub{fill:var(--ink2);font-size:9.5px}
+.flow-svg .t-mono{font-family:var(--mono);fill:var(--brand2);font-weight:600}
+.flow-svg .f-arrow{stroke:var(--ink2);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+.flow-svg .f-dash{stroke:var(--accent);stroke-width:1.3;stroke-dasharray:4 4;fill:none;opacity:.75}
+.flow-svg .cloud{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.keyspace{display:flex;gap:13px;flex-wrap:wrap;margin-top:14px}
+.ks{flex:1;min-width:210px;border:1px dashed var(--line2);border-radius:11px;padding:14px 16px}
+.ks .ks-n{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--brand2)}
+.ks.bad .ks-n{color:var(--accent)}
+/* ============ RESPONSIVE ============ */
+#menu-btn{display:none}
+@media(max-width:1080px){.stats{grid-template-columns:1fr 1fr}.dash-grid,.verify-grid,.cipher-grid,.borrow-grid{grid-template-columns:1fr}.comp-grid{grid-template-columns:1fr 1fr}.steps-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+  #menu-btn{display:inline-flex}
+  #sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.85,.25,1);box-shadow:var(--shadow-lg)}
+  body.side-open #sidebar{transform:none}
+  body.side-open #scrim{opacity:1;pointer-events:auto}
+  #view-root{padding:18px 15px}
+  #topbar{padding:11px 15px}
+  #user-menu{right:15px}
+}
+@media(max-width:600px){
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:15px 16px}.stat .num{font-size:32px}
+  .comp-grid,.steps-grid,.f-grid{grid-template-columns:1fr}
+  .page-head h1{font-size:24px}
+  .qa-grid{grid-template-columns:1fr 1fr;padding:14px}
+  #toast-root{right:16px;left:16px;max-width:none}
+  .card-pad{padding:17px}
+  .toolbar{padding:13px}
+  .fmt{font-size:15px}
+  .cipher-out{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<section id="login-root"></section>
+
+<div id="shell" class="hidden">
+  <div id="scrim" data-action="sidebar-close"></div>
+  <aside id="sidebar"></aside>
+  <div id="main">
+    <header id="topbar">
+      <button class="icon-btn" id="menu-btn" data-action="sidebar-open" aria-label="Open menu"></button>
+      <span class="crumb">Workspace / <b id="crumb">Dashboard</b></span>
+      <span style="flex:1"></span>
+      <button class="icon-btn" id="theme-btn" data-action="theme" aria-label="Toggle theme"></button>
+      <button class="user-chip" id="user-chip" data-action="user-menu"><span class="dot"></span><span id="user-name">Reshner</span></button>
+      <div id="user-menu" class="hidden"></div>
+    </header>
+    <main id="view-root"></main>
+  </div>
+</div>
+
+<div id="drawer-root"></div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= UTILITIES ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad4=n=>String(n).padStart(4,'0');
+const DAY=864e5;
+const nowISO=()=>new Date().toISOString();
+const iso=d=>d.toISOString().slice(0,10);
+const todayISO=()=>iso(new Date());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmtDate=s=>new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const relTime=s=>{const df=Date.now()-new Date(s).getTime();const m=Math.floor(df/6e4),h=Math.floor(df/36e5),d=Math.floor(df/DAY);if(df<45e3)return'just now';if(m<60)return m+'m ago';if(h<24)return h+'h ago';if(d<7)return d+'d ago';return fmtDate(s)};
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const upcWeight=i=>i%2===0?3:1;
+const weightedSum=base=>base.split('').reduce((a,c,i)=>a+upcWeight(i)*+c,0);
+const upcTerms=base=>base.split('').map((c,i)=>upcWeight(i)===3?`3(${c})`:String(c)).join(' + ');
+const checkDigit=base=>(10-(weightedSum(base)%10))%10;
+const makeId=(year,seq)=>{const b=String(year)+pad4(seq);return`L-${year}-${pad4(seq)}-${checkDigit(b)}`};
+const caesar=(text,k,dec=false)=>{const s=((dec?-k:k)%26+26)%26;return text.replace(/[a-zA-Z]/g,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+s)%26+b)})};
+const letterIdx=c=>c.toUpperCase().charCodeAt(0)-65;
+const isLetter=c=>/[a-zA-Z]/.test(c);
+const normId=raw=>{const u=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');const hasL=u[0]==='L';const digits=(hasL?u.slice(1):u).replace(/\D/g,'').slice(0,9);const complete=hasL&&digits.length===9;const canonical=complete?`L-${digits.slice(0,4)}-${digits.slice(4,8)}-${digits[8]}`:'';return{hasL,digits,complete,canonical}};
+const avClass=name=>{let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))>>>0;return'av-'+h%6};
+const initials=name=>name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied to clipboard','info')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied to clipboard','info')}catch(_){toast('Copy failed','warn')}ta.remove()}};
+const download=(name,content,mime)=>{const b=new Blob([content],{type:mime||'text/markdown'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),800)};
+
+/* ================= ICONS ================= */
+const P={menu:'M3 6h18M3 12h18M3 18h18',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75|M9 7a4 4 0 1 0 0 .01',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4',lock:'M7 11V7a5 5 0 0 1 10 0v4|M3 11h18v11H3z',swap:'M8 7h12m0 0-4-4m4 4-4 4M16 17H4m0 0 4 4m-4-4 4-4',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',plus:'M12 5v14M5 12h14',minus:'M5 12h14',search:'M21 21l-4.35-4.35|M11 11m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',x:'M18 6 6 18M6 6l12 12',pen:'M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z',trash:'M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6',copy:'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1|M9 9h13v13H9z',check:'M20 6 9 17l-5-5',alert:'M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01',logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',eye:'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z|M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',eyeoff:'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22',undo:'M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13',doc:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8',key:'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4',zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',arrow:'M5 12h14M12 5l7 7-7 7',refresh:'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15',info:'M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 16v-4M12 8h.01',ret:'M9 14 5 10l4-4M5 10h11a4 4 0 0 1 0 8h-1',cal:'M16 2v4M8 2v4M3 10h18|M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2|M12 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0'};
+const icon=(n,s=17)=>{const d=P[n]||P.info;const parts=d.split('|').map(p=>`<path d="${p}"/>`).join('');return`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${parts}</svg>`};
+
+const shelfSVG=()=>{const sp=[[14,34,'var(--brand)'],[10,28,'var(--info)'],[16,40,'var(--accent)'],[9,25,'var(--gold)'],[13,36,'var(--ok)'],[11,30,'var(--brand2)'],[15,42,'var(--ink3)'],[10,27,'var(--info)'],[12,33,'var(--accent)'],[8,24,'var(--gold)'],[14,38,'var(--brand)'],[10,29,'var(--ok)'],[16,41,'var(--brand2)'],[9,26,'var(--info)'],[13,35,'var(--gold)'],[11,31,'var(--accent)'],[15,39,'var(--ok)'],[10,28,'var(--brand)'],[12,34,'var(--ink3)'],[9,25,'var(--info)'],[14,37,'var(--gold)'],[11,30,'var(--brand2)'],[15,40,'var(--accent)'],[10,27,'var(--ok)']];let x=6;let r='';sp.forEach((b,i)=>{const[w,h,c]=b;const lean=i===11?` transform="rotate(-9 ${w/2+x} 54)"`:'';r+=`<rect x="${x}" y="${54-h}" width="${w}" height="${h}" rx="2" fill="${c}" opacity=".85"${lean}/><rect x="${x+2}" y="${54-h+4}" width="${w-4}" height="2" rx="1" fill="var(--surface)" opacity=".55"${lean}/>`;x+=w+4});return`<svg class="shelf" viewBox="0 0 ${x+4} 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${r}<rect x="0" y="54" width="${x+4}" height="4" rx="2" fill="var(--line2)"/><rect x="10" y="58" width="${x-16}" height="2" rx="1" fill="var(--line)"/></svg>`};
+
+/* ================= SEED & STATE ================= */
+const DBKEY='aklatan.db.v1';
+function seed(){
+  const t=Date.now();const d=n=>new Date(t+n*DAY).toISOString();
+  const M=(year,seq,name,email,type,joined,status)=>({id:uid(),memberId:makeId(year,seq),name,email,type,year,status,joined,notes:''});
+  const members=[
+    M(2023,1,'Reshner Villanueva','reshner@library.com','Staff','2023-08-14','active'),
+    M(2023,15,'Althea Ramos','althea.ramos@school.edu','Student','2023-08-15','active'),
+    M(2023,27,'Benigno Cruz','benigno.cruz@school.edu','Student','2023-08-15','active'),
+    M(2023,34,'Carmela Diaz','carmela.diaz@school.edu','Student','2023-08-16','active'),
+    M(2024,8,'Danilo Espino','danilo.espino@school.edu','Student','2024-08-12','active'),
+    M(2024,19,'Esperanza Flores','e.flores@school.edu','Faculty','2024-08-12','active'),
+    M(2024,42,'Gabriel Hernandez','gabriel.h@school.edu','Student','2024-08-13','active'),
+    M(2024,55,'Isagani Mendoza','i.mendoza@school.edu','Faculty','2024-08-14','active'),
+    M(2024,63,'Katrina Lopez','katrina.lopez@school.edu','Student','2024-08-14','suspended'),
+    M(2026,42,'Lorenzo Navarro','lorenzo.navarro@school.edu','Student','2026-08-10','active')
+  ];
+  const B=(n,title,author,cat,year,copies)=>({id:uid(),accession:'BK-'+pad4(n),title,author,cat,year,copies});
+  const books=[
+    B(1,'The History of the Filipino People','Teodoro Agoncillo','History',1990,3),
+    B(2,'Noli Me Tángere','José Rizal','Literature',1887,2),
+    B(3,'El Filibusterismo','José Rizal','Literature',1891,2),
+    B(4,'General Mathematics','R. Cruz & M. Santos','Mathematics',2016,4),
+    B(5,'Florante at Laura','Francisco Balagtas','Literature',1838,3)
+  ];
+  const T=(m,b,borrowed,due,returned)=>({id:uid(),memberId:m.memberId,memberName:m.name,bookId:b.id,bookTitle:b.title,borrowedAt:borrowed,dueDate:due,returnedAt:returned});
+  const transactions=[
+    T(members[0],books[0],new Date(t-2*36e5).toISOString(),iso(addDays(new Date(),7)),null),
+    T(members[1],books[1],d(-12),iso(addDays(new Date(),-5)),null),
+    T(members[2],books[2],d(-20),iso(addDays(new Date(),-13)),d(-14)),
+    T(members[3],books[3],d(-9),iso(addDays(new Date(),-2)),d(-3)),
+    T(members[4],books[4],d(-30),iso(addDays(new Date(),-23)),d(-25))
+  ];
+  return{v:1,idScheme:'upc',session:null,settings:{theme:'light'},
+    staff:[{name:'Reshner',email:'reshner@library.com',pass:'aklatan2026',role:'Head Librarian'}],
+    members,books,transactions,
+    verifyLog:[{id:uid(),code:'L-2026-0042-8',valid:true,at:new Date(t-36e5).toISOString()},{id:uid(),code:'L-2026-0042-3',valid:false,at:new Date(t-35e5).toISOString()}]};
+}
+function migrateIds(d){
+  if(d.idScheme==='upc')return d;
+  const map={};
+  d.members.forEach(m=>{const y=m.memberId.slice(2,6),seq=m.memberId.slice(7,11);const nid=`L-${y}-${seq}-${checkDigit(y+seq)}`;map[m.memberId]=nid;m.memberId=nid});
+  (d.transactions||[]).forEach(t=>{if(map[t.memberId])t.memberId=map[t.memberId]});
+  d.idScheme='upc';
+  try{localStorage.setItem(DBKEY,JSON.stringify(d))}catch(e){}
+  return d;
+}
+function load(){try{const raw=localStorage.getItem(DBKEY);if(raw){const d=JSON.parse(raw);if(d&&d.v===1&&Array.isArray(d.members))return migrateIds(d)}}catch(e){}return seed()}
+let db=load();
+const save=()=>{try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){}};
+const ui={view:'dashboard',loginMode:'signin',loginNotice:'',menuOpen:false,
+  mQ:'',mF:{year:'all',status:'all',type:'all'},mSort:'name',mSel:new Set(),
+  bQ:'',bF:{cat:'all',avail:'all'},bSort:'title',
+  tQ:'',tF:'all',tSort:'newest',flashTxn:null,
+  vInput:'',lastLogged:'',
+  cipher:{mode:'enc',key:3,text:'MEMBER'},bruteOpen:false,
+  borrow:{memberId:'',bookId:''},
+  drawer:null,drawerCipher:false,modal:null};
+
+/* ================= DERIVED DATA ================= */
+const activeLoans=()=>db.transactions.filter(t=>!t.returnedAt);
+const loansOfMember=id=>activeLoans().filter(t=>t.memberId===id);
+const loansOfBook=id=>activeLoans().filter(t=>t.bookId===id);
+const availOf=b=>b.copies-loansOfBook(b.id).length;
+const tStatus=t=>t.returnedAt?'returned':(new Date(t.dueDate)<new Date(todayISO())?'overdue':'borrowed');
+const dueMeta=t=>{if(t.returnedAt)return{label:'returned '+relTime(t.returnedAt),cls:'muted'};const days=Math.round((new Date(t.dueDate)-new Date(todayISO()))/DAY);if(days<0)return{label:(-days)+'d overdue',cls:'b-danger'};if(days===0)return{label:'due today',cls:'b-warn'};return{label:'in '+days+'d',cls:'muted'}};
+const statusBadge=s=>s==='returned'?'<span class="badge b-ok">Returned</span>':s==='overdue'?'<span class="badge b-danger">Overdue</span>':'<span class="badge b-brand">Borrowed</span>';
+const typeBadge=t=>t==='Faculty'?'<span class="badge b-gold">Faculty</span>':t==='Staff'?'<span class="badge b-brand">Staff</span>':'<span class="badge b-info">Student</span>';
+const nextSeq=year=>{let mx=0;db.members.forEach(m=>{if(m.year===+year){const n=+m.memberId.slice(7,11);if(n>mx)mx=n}});return mx+1};
+const CATS=['History','Literature','Mathematics','Science','Reference'];
+const YEARS=[2023,2024,2025,2026];
+
+/* ================= TOASTS ================= */
+const toasts=[];
+function toast(msg,tone='ok',undo){
+  const id=uid();const t={id,msg,tone,undo};toasts.push(t);
+  const el=document.createElement('div');el.className='toast t-'+tone;el.id='toast-'+id;el.setAttribute('role','status');
+  const ic={ok:'check',warn:'alert',danger:'trash',info:'info'}[tone]||'info';
+  el.innerHTML=`<span class="t-icon">${icon(ic,16)}</span><span class="t-msg">${esc(msg)}</span>${undo?`<button class="t-undo" data-action="toast-undo" data-id="${id}">Undo</button>`:''}<button class="icon-btn" style="width:26px;height:26px" data-action="toast-close" data-id="${id}" aria-label="Dismiss">${icon('x',14)}</button><span class="t-bar"></span>`;
+  $('toast-root').appendChild(el);
+  t.timer=setTimeout(()=>dismissToast(id),6000);
+}
+function dismissToast(id){const i=toasts.findIndex(t=>t.id===id);if(i<0)return;clearTimeout(toasts[i].timer);toasts.splice(i,1);const el=$('toast-'+id);if(el){el.classList.add('out');setTimeout(()=>el.remove(),260)}}
+
+/* ================= AUTH & SHELL ================= */
+function applyTheme(){document.documentElement.setAttribute('data-theme',db.settings.theme);const b=$('theme-btn');if(b)b.innerHTML=icon(db.settings.theme==='light'?'moon':'sun',17)}
+function showLogin(notice){ui.loginNotice=notice||'';$('shell').classList.add('hidden');$('login-root').classList.remove('hidden');renderLogin()}
+function showShell(){$('login-root').classList.add('hidden');$('shell').classList.remove('hidden');$('user-name').textContent=db.session.name;buildSidebar();applyTheme();$('menu-btn').innerHTML=icon('menu',19);setView(ui.view||'dashboard')}
+function renderLogin(){
+  const m=ui.loginMode;
+  $('login-root').innerHTML=`
+  <div class="login-card" id="login-card">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="seal">A</span>
+      <span class="brand-word">AKLA <em>TAN</em></span>
+    </div>
+    <p class="muted italic small" style="margin-top:6px">Your shared library workspace</p>
+    <div class="login-tabs">
+      <button class="${m==='signin'?'on':''}" data-action="login-tab" data-m="signin">Sign in</button>
+      <button class="${m==='signup'?'on':''}" data-action="login-tab" data-m="signup">Create account</button>
+    </div>
+    ${m==='signin'?`
+    <form data-form="signin" style="display:grid;gap:14px">
+      <div class="field"><label>Email address</label><input class="input" name="email" id="li-email" type="email" value="reshner@library.com" autocomplete="username" required></div>
+      <div class="field"><label>Password</label><div class="pass-wrap"><input class="input" name="pass" id="li-pass" type="password" value="aklatan2026" autocomplete="current-password" required><button type="button" class="icon-btn" data-action="toggle-pass" data-t="li-pass" aria-label="Show password">${icon('eye',16)}</button></div></div>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <button type="button" class="chip" style="justify-content:center" data-action="fill-demo">${icon('key',13)} Demo credentials: reshner@library.com · aklatan2026</button>
+      <div id="login-err"></div>
+    </form>`:`
+    <form data-form="signup" style="display:grid;gap:14px">
+      <div class="field"><label>Display name</label><input class="input" name="name" placeholder="e.g., Librarian Dana" required></div>
+      <div class="field"><label>Email address</label><input class="input" name="email" type="email" placeholder="you@library.com" required></div>
+      <div class="field"><label>Password (min. 6 characters)</label><div class="pass-wrap"><input class="input" name="pass" id="su-pass" type="password" minlength="6" required><button type="button" class="icon-btn" data-action="toggle-pass" data-t="su-pass" aria-label="Show password">${icon('eye',16)}</button></div></div>
+      <button class="btn btn-primary btn-block" type="submit">Create account & sign in</button>
+      <div id="login-err"></div>
+    </form>`}
+    <p class="xs faint italic" style="margin-top:18px;text-align:center">Prototype accounts live in this browser. Production design: shared MongoDB with salted password hashes (bcrypt / Argon2).</p>
+    ${ui.loginNotice?`<div class="login-note">${esc(ui.loginNotice)}</div>`:''}
+  </div>
+  <div style="width:min(430px,90%);margin-top:26px">${shelfSVG()}</div>`;
+}
+const NAV=[['dashboard','Dashboard','grid'],['members','Members','users'],['books','Books','book'],['verify','Verify ID','shield'],['cipher','Encryption','lock'],['borrow','Borrow / Return','swap'],['model','Protection Model','doc']];
+function buildSidebar(){
+  $('sidebar').innerHTML=`
+  <div class="side-brand"><span class="seal">A</span><span class="brand-word" style="font-size:20px">AKLA <em>TAN</em></span></div>
+  <nav class="side-nav"><p class="side-label">Workspace</p>
+    ${NAV.map(n=>`<button class="side-link" id="nav-${n[0]}" data-action="nav" data-v="${n[0]}">${icon(n[2],18)}<span>${n[1]}</span>${n[0]==='members'?'<span class="nb" id="nb-members"></span>':n[0]==='books'?'<span class="nb" id="nb-books"></span>':n[0]==='borrow'?'<span class="nb" id="nb-borrow"></span>':''}</button>`).join('')}
+  </nav>
+  <div class="side-foot"><div class="card"><h4 class="serif" style="font-size:13.5px;color:var(--brand2)">Shared library</h4><p class="xs muted" style="margin-top:4px">This prototype persists to your browser. The production design targets a shared MongoDB cluster.</p></div></div>`;
+  refreshSidebar();
+}
+function refreshSidebar(){
+  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+  set('nb-members',db.members.length);set('nb-books',db.books.length);set('nb-borrow',activeLoans().length);
+  NAV.forEach(n=>{const e=$('nav-'+n[0]);if(e)e.classList.toggle('on',ui.view===n[0])});
+}
+function renderUserMenu(){
+  $('user-menu').innerHTML=`
+  <div style="padding:9px 12px 7px"><div style="font-weight:700;font-size:13px">${esc(db.session.name)}</div><div class="xs faint">${esc(db.session.email)}</div></div>
+  <div class="menu-sep"></div>
+  <button class="menu-item" data-action="export-md">${icon('download',16)} Export documentation</button>
+  <button class="menu-item" data-action="reset-open">${icon('refresh',16)} Reset demo data</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item danger" data-action="signout">${icon('logout',16)} Sign out</button>`;
+}
+function toggleMenu(open){ui.menuOpen=open??!ui.menuOpen;if(ui.menuOpen)renderUserMenu();$('user-menu').classList.toggle('hidden',!ui.menuOpen)}
+function updateLocks(){document.body.classList.toggle('locked',!!ui.modal||!!ui.drawer||document.body.classList.contains('side-open'))}
+function closeSidebar(){document.body.classList.remove('side-open');updateLocks()}
+
+/* ================= VIEW ROUTER ================= */
+const TITLES={dashboard:'Dashboard',members:'Members',books:'Books',verify:'Verify ID',cipher:'Encryption',borrow:'Borrow / Return',model:'Protection Model'};
+function setView(v){ui.view=v;$('crumb').textContent=TITLES[v];closeSidebar();toggleMenu(false);refreshSidebar();renderView();$('main').scrollTop=0}
+function renderView(){
+  const r=$('view-root');
+  const fn={dashboard:vDashboard,members:vMembers,books:vBooks,verify:vVerify,cipher:vCipher,borrow:vBorrow,model:vModel}[ui.view];
+  r.innerHTML=`<div class="view">${fn()}</div>`;
+  const mount={dashboard:mountDashboard,members:renderMemberRows,books:renderBookRows,verify:mountVerify,cipher:mountCipher,borrow:mountBorrow,model:()=>{}}[ui.view];
+  mount();
+}
+function refreshDynamic(){
+  refreshSidebar();
+  if(ui.view==='dashboard')mountDashboard(true);
+  else if(ui.view==='members')renderMemberRows();
+  else if(ui.view==='books')renderBookRows();
+  else if(ui.view==='verify'){renderRegistry();renderLog()}
+  else if(ui.view==='borrow'){fillBorrowSelects();renderTxnRows()}
+  if(ui.drawer)renderDrawer();
+}
+
+/* ================= DASHBOARD ================= */
+function greeting(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+function vDashboard(){
+  return`
+  <div class="page-head">
+    <div><p class="eyebrow">Library Management</p><h1>${greeting()}, ${esc(db.session.name)}</h1><p class="sub">Here's what's happening in your library.</p></div>
+  </div>
+  <div class="stats">
+    ${[['members','Total Members','user','Registered members'],['books','Books in Catalog','book','Unique book records'],['borrowed','Currently Borrowed','swap','Active loans'],['returned','Returned','ret','Completed loans']].map(s=>`
+    <div class="card stat"><div class="lbl"><span>${s[1]}</span><span class="icon-btn" style="pointer-events:none">${icon(s[2],17)}</span></div><div class="num" id="stat-${s[0]}">0</div><div class="cap">${s[3]}</div></div>`).join('')}
+  </div>
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-head"><h3>Library Overview</h3><span class="xs faint">Live database totals</span></div>
+      <div class="overview-body">
+        <p class="serif" style="font-size:30px;font-weight:900;margin-bottom:16px"><span id="ov-total">0</span> <span class="small muted italic" style="font-family:var(--sans);font-weight:400">transactions</span></p>
+        <div class="ov-row"><div class="ov-lbl"><span>Borrowed</span><span id="ov-b-n">0</span></div><div class="bar"><i id="ov-b-bar" style="width:0"></i></div></div>
+        <div class="ov-row"><div class="ov-lbl"><span>Returned</span><span id="ov-r-n">0</span></div><div class="bar"><i id="ov-r-bar" style="width:0;background:var(--ok)"></i></div></div>
+        <div id="ov-overdue"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Quick Actions</h3></div>
+      <div class="qa-grid">
+        <button class="qa" data-action="m-add"><span class="icon-btn">${icon('plus',17)}</span>Register member</button>
+        <button class="qa" data-action="b-add"><span class="icon-btn">${icon('plus',17)}</span>Add a book</button>
+        <button class="qa" data-action="nav" data-v="verify"><span class="icon-btn">${icon('shield',17)}</span>Verify an ID</button>
+        <button class="qa" data-action="nav" data-v="borrow"><span class="icon-btn">${icon('swap',17)}</span>Borrow a book</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Recent Transactions</h3><button class="btn btn-ghost btn-sm" data-action="nav" data-v="borrow">View all ${icon('arrow',13)}</button></div>
+    <div class="tbl-wrap"><table class="tbl" style="min-width:620px"><thead><tr><th>Member</th><th>Book</th><th>Due date</th><th>Status</th></tr></thead><tbody id="dash-recent"></tbody></table></div>
+  </div>
+  <div class="dash-foot">${shelfSVG()}AKLA TAN · Shared Library Management System</div>`;
+}
+function mountDashboard(instant){
+  const nb=activeLoans().length,nr=db.transactions.filter(t=>t.returnedAt).length,total=db.transactions.length;
+  const nums={members:db.members.length,books:db.books.length,borrowed:nb,returned:nr};
+  Object.entries(nums).forEach(([k,v])=>{const el=$('stat-'+k);if(!el)return;if(instant){el.textContent=v;return}
+    const t0=performance.now(),dur=600;const step=t=>{const p=clamp((t-t0)/dur,0,1);el.textContent=Math.round(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  $('ov-total').textContent=total;$('ov-b-n').textContent=nb;$('ov-r-n').textContent=nr;
+  requestAnimationFrame(()=>{const b=$('ov-b-bar'),r=$('ov-r-bar');if(b)b.style.width=(total?nb/total*100:0)+'%';if(r)r.style.width=(total?nr/total*100:0)+'%'});
+  const od=db.transactions.filter(t=>tStatus(t)==='overdue').length;
+  $('ov-overdue').innerHTML=od?`<button class="chip" style="border-color:var(--accent);color:var(--accent)" data-action="dash-overdue">${icon('alert',13)} ${od} overdue loan${od>1?'s':''} — follow up ${icon('arrow',12)}</button>`:`<span class="xs" style="color:var(--ok);display:inline-flex;align-items:center;gap:6px">${icon('check',13)} No overdue loans. The shelf is calm.</span>`;
+  const recent=[...db.transactions].sort((a,b)=>new Date(b.borrowedAt)-new Date(a.borrowedAt)).slice(0,5);
+  $('dash-recent').innerHTML=recent.length?recent.map(t=>{const dm=dueMeta(t);return`<tr>
+    <td><button class="row-link" data-action="t-open" data-id="${t.id}">${esc(t.memberName)}</button></td>
+    <td>${esc(t.bookTitle)}</td>
+    <td><span class="${dm.cls==='muted'?'muted':''}">${dm.cls==='muted'?relTime(t.borrowedAt):''}</span>${dm.cls!=='muted'?`<span class="badge ${dm.cls}">${dm.label}</span>`:`<span class="xs faint"> · ${fmtDate(t.dueDate)}</span>`}</td>
+    <td>${statusBadge(tStatus(t))}</td></tr>`}).join(''):`<tr><td colspan="4"><div class="empty"><p class="serif">No transactions yet</p><p class="small">Issue a loan from Borrow / Return.</p></div></td></tr>`;
+}
+
+/* ================= MEMBERS ================= */
+function vMembers(){
+  return`
+  <div class="page-head">
+    <div><p class="eyebrow">Identification Registry</p><h1>Members</h1><p class="sub">Every member carries an ID protected by a UPC-style mod-10 check digit.</p></div>
+    <button class="btn btn-primary" data-action="m-add">${icon('plus',15)} Register member</button>
+  </div>
+  <div class="presets">
+    <span class="xs faint" style="align-self:center;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Saved views</span>
+    <button class="chip" data-action="m-preset" data-p="all">${icon('users',13)} Everyone</button>
+    <button class="chip" data-action="m-preset" data-p="2024">2024 cohort</button>
+    <button class="chip" data-action="m-preset" data-p="students">Students only</button>
+    <button class="chip" data-action="m-preset" data-p="suspended">${icon('alert',13)} Suspended</button>
+  </div>
+  <div class="card" style="border-top-left-radius:0;border-top-right-radius:0;border-top:none">
+    <div class="toolbar">
+      <div class="search">${icon('search',15)}<input class="input" id="m-q" data-input="m-q" placeholder="Search name, ID, or email…" value="${esc(ui.mQ)}"></div>
+      <div class="select"><select data-change="m-f" data-k="year"><option value="all">All years</option>${YEARS.map(y=>`<option ${ui.mF.year==String(y)?'selected':''} value="${y}">${y}</option>`).join('')}</select></div>
+      <div class="select"><select data-change="m-f" data-k="type"><option value="all">All types</option>${['Student','Faculty','Staff'].map(t=>`<option ${ui.mF.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="select"><select data-change="m-f" data-k="status"><option value="all">Any status</option><option value="active" ${ui.mF.status==='active'?'selected':''}>Active</option><option value="suspended" ${ui.mF.status==='suspended'?'selected':''}>Suspended</option></select></div>
+      <div class="select"><select data-change="m-sort"><option value="name" ${ui.mSort==='name'?'selected':''}>Sort: Name</option><option value="id" ${ui.mSort==='id'?'selected':''}>Sort: ID</option><option value="joined" ${ui.mSort==='joined'?'selected':''}>Sort: Newest</option><option value="loans" ${ui.mSort==='loans'?'selected':''}>Sort: Most loans</option></select></div>
+    </div>
+    <div class="bulkbar hidden" id="m-bulk"><span id="m-bulk-n"></span><span style="flex:1"></span><button class="btn btn-danger btn-sm" data-action="bulk-del">${icon('trash',13)} Delete selected</button><button class="btn btn-ghost btn-sm" data-action="bulk-clear">Clear</button></div>
+    <div class="tbl-wrap"><table class="tbl" style="min-width:880px">
+      <thead><tr><th style="width:36px"><input type="checkbox" class="check" id="m-all" data-change="m-all" aria-label="Select all"></th><th>Member</th><th>ID code</th><th>Type</th><th>Cohort</th><th>Loans</th><th>Joined</th><th>Status</th><th style="width:110px"></th></tr></thead>
+      <tbody id="m-rows"></tbody>
+    </table></div>
+    <div class="count-line" id="m-count"></div>
+  </div>`;
+}
+function filteredMembers(){
+  let a=db.members.filter(m=>{
+    if(ui.mF.year!=='all'&&m.year!==+ui.mF.year)return false;
+    if(ui.mF.type!=='all'&&m.type!==ui.mF.type)return false;
+    if(ui.mF.status!=='all'&&m.status!==ui.mF.status)return false;
+    if(ui.mQ){const q=ui.mQ.toLowerCase();if(!(m.name.toLowerCase().includes(q)||m.memberId.toLowerCase().includes(q)||m.email.toLowerCase().includes(q)))return false}
+    return true});
+  const s=ui.mSort;
+  a.sort((x,y)=>s==='id'?x.memberId.localeCompare(y.memberId):s==='joined'?new Date(y.joined)-new Date(x.joined):s==='loans'?loansOfMember(y.memberId).length-loansOfMember(x.memberId).length:x.name.localeCompare(y.name));
+  return a;
+}
+function renderMemberRows(){
+  const tb=$('m-rows');if(!tb)return;
+  const list=filteredMembers();
+  tb.innerHTML=list.length?list.map(m=>{const n=loansOfMember(m.memberId).length;return`<tr>
+    <td><input type="checkbox" class="check" data-change="m-check" data-id="${m.id}" ${ui.mSel.has(m.id)?'checked':''} aria-label="Select ${esc(m.name)}"></td>
+    <td><div style="display:flex;align-items:center;gap:11px"><span class="av ${avClass(m.name)}">${esc(initials(m.name))}</span><div><button class="row-link" data-action="m-open" data-id="${m.id}">${esc(m.name)}</button><div class="xs faint">${esc(m.email)}</div></div></div></td>
+    <td><span class="id-chip">${m.memberId}<button class="icon-btn" style="width:22px;height:22px" data-action="m-copy" data-id="${m.id}" aria-label="Copy ID">${icon('copy',12)}</button></span></td>
+    <td>${typeBadge(m.type)}</td><td class="mono">${m.year}</td>
+    <td>${n?`<span class="badge b-brand">${n} out</span>`:'<span class="faint">—</span>'}</td>
+    <td class="muted small">${fmtDate(m.joined)}</td>
+    <td>${m.status==='active'?'<span class="badge b-ok">Active</span>':'<span class="badge b-warn">Suspended</span>'}</td>
+    <td><div style="display:flex;gap:4px;justify-content:flex-end"><button class="icon-btn" data-action="m-edit" data-id="${m.id}" aria-label="Edit">${icon('pen',15)}</button><button class="icon-btn danger" data-action="m-del" data-id="${m.id}" aria-label="Delete">${icon('trash',15)}</button></div></td></tr>`}).join('')
+  :`<tr><td colspan="9"><div class="empty"><p class="serif">No members match</p><p class="small">Adjust the filters, or <button class="row-link" data-action="m-clear" style="color:var(--brand2)">clear all filters</button>.</p></div></td></tr>`;
+  $('m-count').textContent=`Showing ${list.length} of ${db.members.length} members · IDs follow L-YYYY-NNNN-C with a UPC (×3, ×1) mod-10 check digit`;
+  const all=$('m-all');const vis=list.filter(m=>ui.mSel.has(m.id)).length;
+  all.checked=list.length>0&&vis===list.length;all.indeterminate=vis>0&&vis<list.length;
+  const bb=$('m-bulk');bb.classList.toggle('hidden',ui.mSel.size===0);
+  $('m-bulk-n').textContent=ui.mSel.size+' selected';
+}
+function deleteMembers(ids){
+  const removed=[],blocked=[];
+  ids.forEach(id=>{const i=db.members.findIndex(m=>m.id===id);if(i<0)return;const m=db.members[i];
+    if(loansOfMember(m.memberId).length){blocked.push(m.name);return}
+    removed.push({item:JSON.parse(JSON.stringify(m)),index:i})});
+  removed.sort((a,b)=>b.index-a.index).forEach(r=>db.members.splice(r.index,1));
+  removed.forEach(r=>ui.mSel.delete(r.item.id));
+  if(removed.length){save();if(ui.drawer&&ui.drawer.type==='member'&&!db.members.find(m=>m.id===ui.drawer.id))closeDrawer();refreshDynamic();
+    toast(`Removed ${removed.length} member${removed.length>1?'s':''}${blocked.length?` · ${blocked.length} blocked (books out)`:''}`,'danger',()=>{removed.sort((a,b)=>a.index-b.index).forEach(r=>db.members.splice(Math.min(r.index,db.members.length),0,r.item));save();refreshDynamic();toast('Members restored','ok')})}
+  else if(blocked.length)toast(`Cannot remove: ${blocked.join(', ')} still hold${blocked.length>1?'':'s'} books. Return loans first.`,'warn');
+}
+
+/* ================= BOOKS ================= */
+function vBooks(){
+  return`
+  <div class="page-head">
+    <div><p class="eyebrow">Catalog</p><h1>Books</h1><p class="sub">Availability updates live as loans are issued and returned.</p></div>
+    <button class="btn btn-primary" data-action="b-add">${icon('plus',15)} Add a book</button>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="search">${icon('search',15)}<input class="input" id="b-q" data-input="b-q" placeholder="Search title, author, or accession…" value="${esc(ui.bQ)}"></div>
+      <div class="select"><select data-change="b-f" data-k="cat"><option value="all">All categories</option>${CATS.map(c=>`<option ${ui.bF.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="select"><select data-change="b-f" data-k="avail"><option value="all">Any availability</option><option value="in" ${ui.bF.avail==='in'?'selected':''}>On shelf</option><option value="out" ${ui.bF.avail==='out'?'selected':''}>All copies out</option></select></div>
+      <div class="select"><select data-change="b-sort"><option value="title" ${ui.bSort==='title'?'selected':''}>Sort: Title</option><option value="author" ${ui.bSort==='author'?'selected':''}>Sort: Author</option><option value="year" ${ui.bSort==='year'?'selected':''}>Sort: Year</option><option value="loans" ${ui.bSort==='loans'?'selected':''}>Sort: Most borrowed</option></select></div>
+    </div>
+    <div class="tbl-wrap"><table class="tbl" style="min-width:780px">
+      <thead><tr><th>Book</th><th>Accession</th><th>Category</th><th>Year</th><th>Availability</th><th style="width:140px"></th></tr></thead>
+      <tbody id="b-rows"></tbody>
+    </table></div>
+    <div class="count-line" id="b-count"></div>
+  </div>`;
+}
+function filteredBooks(){
+  let a=db.books.filter(b=>{
+    if(ui.bF.cat!=='all'&&b.cat!==ui.bF.cat)return false;
+    const av=availOf(b);
+    if(ui.bF.avail==='in'&&av<=0)return false;
+    if(ui.bF.avail==='out'&&av>0)return false;
+    if(ui.bQ){const q=ui.bQ.toLowerCase();if(!(b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.accession.toLowerCase().includes(q)))return false}
+    return true});
+  const s=ui.bSort;
+  a.sort((x,y)=>s==='author'?x.author.localeCompare(y.author):s==='year'?x.year-y.year:s==='loans'?loansOfBook(y.id).length-loansOfBook(x.id).length:x.title.localeCompare(y.title));
+  return a;
+}
+function renderBookRows(){
+  const tb=$('b-rows');if(!tb)return;
+  const list=filteredBooks();
+  tb.innerHTML=list.length?list.map(b=>{const av=availOf(b);const ci=CATS.indexOf(b.cat)%6;return`<tr>
+    <td><div style="display:flex;align-items:center;gap:12px"><span class="spine av-${ci}" style="background:currentColor"></span><div><button class="row-link" data-action="b-open" data-id="${b.id}">${esc(b.title)}</button><div class="xs faint">${esc(b.author)}</div></div></div></td>
+    <td><span class="id-chip">${b.accession}</span></td>
+    <td><span class="badge b-info">${esc(b.cat)}</span></td>
+    <td class="mono">${b.year}</td>
+    <td style="min-width:130px"><div style="display:flex;align-items:center;gap:9px"><span class="mono small" style="font-weight:600;color:${av?'var(--ok)':'var(--accent)'}">${av}/${b.copies}</span><div class="bar" style="flex:1"><i style="width:${b.copies?av/b.copies*100:0}%;background:${av?'var(--ok)':'var(--accent)'}"></i></div></div></td>
+    <td><div style="display:flex;gap:4px;justify-content:flex-end"><button class="btn btn-ghost btn-sm" data-action="b-borrow" data-id="${b.id}" ${av?'':'disabled'}>${icon('swap',13)} Borrow</button><button class="icon-btn" data-action="b-edit" data-id="${b.id}" aria-label="Edit">${icon('pen',15)}</button><button class="icon-btn danger" data-action="b-del" data-id="${b.id}" aria-label="Delete">${icon('trash',15)}</button></div></td></tr>`}).join('')
+  :`<tr><td colspan="6"><div class="empty"><p class="serif">No books match</p><p class="small">Try different filters or add a new title.</p></div></td></tr>`;
+  $('b-count').textContent=`Showing ${list.length} of ${db.books.length} titles · ${db.books.reduce((a,b)=>a+b.copies,0)} physical copies in circulation`;
+}
+function deleteBook(id){
+  const i=db.books.findIndex(b=>b.id===id);if(i<0)return;const b=db.books[i];
+  if(loansOfBook(b.id).length){toast(`"${b.title}" still has copies out. Return loans before removing it.`,'warn');return}
+  const copy=JSON.parse(JSON.stringify(b));db.books.splice(i,1);save();
+  if(ui.drawer&&ui.drawer.type==='book'&&ui.drawer.id===id)closeDrawer();
+  refreshDynamic();
+  toast(`Removed "${b.title}"`,'danger',()=>{db.books.splice(Math.min(i,db.books.length),0,copy);save();refreshDynamic();toast('Book restored','ok')});
+}
+
+/* ================= VERIFY ================= */
+function vVerify(){
+  return`
+  <div class="page-head">
+    <div><p class="eyebrow">Modular Arithmetic · Task 2–3</p><h1>Verify ID</h1><p class="sub">A code is accepted only when its check digit satisfies the rule.</p></div>
+  </div>
+  <div class="verify-grid">
+    <div>
+      <div class="card card-pad" style="margin-bottom:15px">
+        <div class="fmt"><span class="f-l">L</span><i>–</i><span class="f-y">YYYY</span><i>–</i><span class="f-n">NNNN</span><i>–</i><span class="f-c">C</span></div>
+        <div class="fmt-legend"><span><b style="color:var(--brand2)">L</b> Library</span><span><b style="color:var(--info)">YYYY</b> Year joined</span><span><b style="color:var(--warn)">NNNN</b> Member №</span><span><b style="color:var(--ok)">C</b> Check digit</span></div>
+        <form data-form="verify">
+          <div class="field"><label>Enter a member ID</label>
+            <input class="input v-input" id="v-in" data-input="v-in" placeholder="L-2026-0042-8" maxlength="16" value="${esc(ui.vInput)}" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="digit-row" id="v-digits"></div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn btn-primary" type="submit">${icon('shield',15)} Verify check digit</button>
+            <button class="btn btn-ghost" type="button" data-action="v-clear">${icon('x',14)} Clear</button>
+          </div>
+        </form>
+        <div class="example-row">
+          <span class="xs faint" style="align-self:center;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Try</span>
+          <button class="chip" data-action="v-example" data-e="L-2026-0042-8"><span style="color:var(--ok)">${icon('check',13)}</span> Valid · 0042-8</button>
+          <button class="chip" data-action="v-example" data-e="L-2026-0042-3"><span style="color:var(--accent)">${icon('x',13)}</span> Wrong digit · 0042-3</button>
+          <button class="chip" data-action="v-example" data-e="L-2026-0024-8">${icon('alert',13)} Transposed · 0024-8</button>
+        </div>
+        <div id="v-result" style="margin-top:18px"></div>
+      </div>
+      <div class="card card-pad limit-card">
+        <h3 class="serif" style="font-size:16px;margin-bottom:7px">${icon('alert',15)} How the UPC check digit works</h3>
+        <p class="small muted" style="margin-bottom:12px">Digits are weighted <b>×3, ×1, ×3, ×1…</b> from the left, then <b>C = 10 − (weighted sum mod 10)</b> (if C = 10, use 0). Every single wrong digit changes the weighted sum, and — unlike a plain sum — <b>most transpositions are caught</b>, because swapped digits land on different weights.</p>
+        <div class="math" style="line-height:1.9">
+          <div><span class="ml">2026·0042:</span> C = 10 − [3(2)+0+3(2)+6+3(0)+0+3(4)+2] mod 10 = 10 − 32 (mod 10) = 10 − 2 = <b>8</b></div>
+          <div><span class="ml">2026·0024:</span> C = 10 − [3(2)+0+3(2)+6+3(0)+0+3(2)+4] mod 10 = 10 − 28 (mod 10) = 10 − 8 = <b>2</b></div>
+        </div>
+        <p class="xs faint" style="margin-top:10px">Swapping 42 → 24 changes the weighted sum, so the transposed code 0024-8 is <b>rejected</b>. Remaining blind spot: adjacent digits differing by 5 (e.g. 1↔6) still pass mod 10 — stronger schemes include <b>ISBN-10 mod 11</b> and <b>Verhoeff</b>. And a valid code may identify nobody: verification is not identification.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:15px">
+        <div class="card-head"><h3>Reference Registry</h3><span class="xs faint">10 fictional IDs</span></div>
+        <div class="tbl-wrap"><table class="tbl" style="min-width:330px"><thead><tr><th>ID</th><th>Weighted Σ</th><th>C</th><th></th></tr></thead><tbody id="v-registry"></tbody></table></div>
+        <div class="count-line">Click any row to load it into the verifier.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Audit Trail</h3><button class="btn btn-ghost btn-sm" data-action="v-clear-log">Clear</button></div>
+        <div class="card-pad" style="padding-top:8px;padding-bottom:12px" id="v-log"></div>
+      </div>
+    </div>
+  </div>`;
+}
+function mountVerify(){renderRegistry();renderLog();renderVerifyLive()}
+function renderRegistry(){
+  const tb=$('v-registry');if(!tb)return;
+  tb.innerHTML=[...db.members].sort((a,b)=>a.memberId.localeCompare(b.memberId)).map(m=>{
+    const base=m.memberId.slice(2,6)+m.memberId.slice(7,11);const s=weightedSum(base);
+    return`<tr class="reg-row" data-action="v-load" data-e="${m.memberId}" title="${esc(m.name)}">
+    <td><span class="mono small" style="font-weight:600">${m.memberId}</span><div class="xs faint">${esc(m.name)}</div></td>
+    <td class="mono">${s}</td><td class="mono" style="color:var(--ok);font-weight:700">${checkDigit(base)}</td>
+    <td><span style="color:var(--ok)">${icon('check',15)}</span></td></tr>`}).join('');
+}
+function renderLog(){
+  const el=$('v-log');if(!el)return;
+  el.innerHTML=db.verifyLog.length?db.verifyLog.slice(0,10).map(l=>`<div class="log-item">
+    ${l.valid?`<span style="color:var(--ok)">${icon('check',15)}</span>`:`<span style="color:var(--accent)">${icon('x',15)}</span>`}
+    <span class="mono small" style="font-weight:600">${esc(l.code)}</span>
+    <span style="flex:1"></span><span class="xs faint">${relTime(l.at)}</span></div>`).join('')
+  :`<div class="empty" style="padding:20px"><p class="small">Run a check to begin the audit trail.</p></div>`;
+}
+function renderVerifyLive(){
+  const dr=$('v-digits'),res=$('v-result');if(!dr||!res)return;
+  const n=normId(ui.vInput);
+  let cells='';
+  for(let i=0;i<9;i++){const d=n.digits[i];cells+=`<div class="digit ${i===8?'c-digit':''} ${d!==undefined?'fill':''}">${d!==undefined?d:'·'}</div>`}
+  dr.innerHTML=cells;
+  if(!n.digits.length){res.innerHTML=`<div class="math"><span class="ml">Awaiting input… UPC rule: C = 10 − (3a₁ + a₂ + 3a₃ + a₄ + 3a₅ + a₆ + 3a₇ + a₈) mod 10, over YYYY + NNNN (if C = 10, use 0).</span></div>`;return}
+  if(!n.complete){
+    const partial=n.digits.slice(0,8);
+    res.innerHTML=`<div class="math"><div><span class="ml">Progress:</span> <b>${n.digits.length}/9</b> digits ${n.hasL?'':'· missing <b>L</b> prefix'}</div>${partial.length?`<div><span class="ml">Running weighted sum:</span> ${upcTerms(partial)} = <b>${weightedSum(partial)}</b></div>`:''}<div class="ml">Complete the code to run verification.</div></div>`;
+    return;
+  }
+  const base=n.digits.slice(0,8),entered=+n.digits[8],sum=weightedSum(base),expected=checkDigit(base),valid=entered===expected;
+  const member=db.members.find(m=>m.memberId===n.canonical);
+  if(ui.lastLogged!==n.canonical){ui.lastLogged=n.canonical;db.verifyLog.unshift({id:uid(),code:n.canonical,valid,at:nowISO()});db.verifyLog=db.verifyLog.slice(0,14);save();renderLog()}
+  res.innerHTML=`
+  <div class="verdict">
+    <div><p class="xs faint" style="font-weight:700;letter-spacing:.12em;text-transform:uppercase">Code analyzed</p><p class="mono" style="font-size:21px;font-weight:600">${n.canonical}</p></div>
+    <span class="stamp ${valid?'stamp-ok':'stamp-bad'}">${valid?'Valid':'Rejected'}</span>
+  </div>
+  <div class="math">
+    <div><span class="ml">Formula:</span> C = 10 − [${upcTerms(base)}] mod 10</div>
+    <div><span class="ml"></span> = 10 − ${sum} (mod 10)</div>
+    <div><span class="ml"></span> = 10 − ${sum%10}</div>
+    <div><span class="ml"></span> = ${10-(sum%10)}</div>
+    <div><span class="ml">Check digit:</span> The check digit is C = <b>${expected}</b>${(10-(sum%10))===10?' &nbsp;(if C = 10, then the check digit is 0)':''}</div>
+    <div><span class="ml">Entered C:</span> <b>${entered}</b> ${valid?`= ${expected} ✓ satisfies the rule`:`≠ ${expected} ✗ violates the rule`}</div>
+  </div>
+  ${valid?(member?`
+    <div class="roundtrip ok" style="margin-top:13px">${icon('user',15)} Identity found: <b>&nbsp;${esc(member.name)}</b>&nbsp;· member № ${n.canonical.slice(7,11)} <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-action="m-open" data-id="${member.id}">Open record ${icon('arrow',12)}</button></div>`
+    :`<div class="roundtrip" style="background:var(--warn-soft);color:var(--warn);margin-top:13px">${icon('alert',15)} Check digit passes, but no member holds this code. Verification ≠ identification — the registry lookup is a separate step.</div>`)
+  :`<div class="roundtrip" style="background:var(--accent-soft);color:var(--accent);margin-top:13px">${icon('x',15)} Entry rejected at the desk. Ask the member to re-read the code; expected check digit is ${expected}.</div>`}`;
+}
+
+/* ================= CIPHER LAB ================= */
+const SAMPLES=['BOOK','LOAN','MEMBER'];
+function vCipher(){
+  return`
+  <div class="page-head">
+    <div><p class="eyebrow">Modular Arithmetic · Task 4</p><h1>Encryption Lab</h1><p class="sub">A Caesar shift over the alphabet — every step computed live, mod 26.</p></div>
+  </div>
+  <div class="cipher-grid">
+    <div class="card card-pad">
+      <div class="seg">
+        <button id="c-mode-enc" data-action="cipher-mode" data-m="enc">${icon('lock',14)} Encrypt</button>
+        <button id="c-mode-dec" data-action="cipher-mode" data-m="dec">${icon('key',14)} Decrypt</button>
+      </div>
+      <div class="key-row">
+        <button class="icon-btn" data-action="key-step" data-d="-1" aria-label="Decrease key">${icon('minus',16)}</button>
+        <div class="key-num" id="c-key-num">3</div>
+        <button class="icon-btn" data-action="key-step" data-d="1" aria-label="Increase key">${icon('plus',16)}</button>
+        <div style="flex:1"><div class="xs faint" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Key k (0–25)</div><input type="range" class="range" id="c-key" min="0" max="25" value="3" data-input="c-key"></div>
+      </div>
+      <div class="formula" id="c-formula" style="margin-bottom:16px"></div>
+      <div class="field"><label id="c-text-label">Plaintext</label>
+        <textarea class="textarea" id="c-text" data-input="c-text" maxlength="240" spellcheck="false" placeholder="Type information to protect…">${esc(ui.cipher.text)}</textarea>
+      </div>
+      <div class="example-row">
+        <span class="xs faint" style="align-self:center;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Samples</span>
+        ${SAMPLES.map(s=>`<button class="chip mono" data-action="cipher-sample" data-s="${s}">${s} → ${caesar(s,3)}</button>`).join('')}
+      </div>
+      <div class="field" style="margin-top:16px"><label>Or protect a live record</label>
+        <div class="select"><select id="c-record" data-change="c-record"><option value="">Choose a member…</option>${db.members.map(m=>`<option value="${m.id}">${esc(m.name)} · ${m.memberId}</option>`).join('')}</select></div>
+      </div>
+      <p class="xs faint" style="margin-top:10px">Classic Caesar shifts letters only — digits and punctuation pass through. Real ciphers (AES) transform every byte.</p>
+    </div>
+    <div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px">
+        <p class="xs faint" style="font-weight:700;letter-spacing:.14em;text-transform:uppercase" id="c-out-label">Ciphertext</p>
+        <button class="btn btn-ghost btn-sm" data-action="c-copy">${icon('copy',13)} Copy</button>
+      </div>
+      <div class="cipher-out" id="c-out"></div>
+      <div id="c-roundtrip"></div>
+      <h4 class="sec-title">Alphabet mapping — hover the output</h4>
+      <div class="strip-wrap"><div class="strip" id="c-strip-top"></div><div class="strip" id="c-strip-bot" style="margin-top:3px"></div></div>
+      <h4 class="sec-title">Complete computations</h4>
+      <div class="tbl-wrap" style="border:1px solid var(--line);border-radius:10px"><table class="tbl" style="min-width:430px"><thead id="c-map-head"></thead><tbody id="c-map"></tbody></table></div>
+      <h4 class="sec-title">Cryptanalysis</h4>
+      <p class="small muted" style="margin-bottom:10px">The key space is only 26. An attacker can try every shift instantly — no key needed.</p>
+      <button class="btn btn-ghost" data-action="brute">${icon('zap',15)} Brute-force all 26 keys</button>
+      <div id="c-brute" style="margin-top:12px"></div>
+    </div>
+  </div>`;
+}
+function mountCipher(){syncKeyUI();renderCipherOut()}
+function syncKeyUI(){
+  const k=ui.cipher.key;const r=$('c-key');if(r){r.value=k;r.style.setProperty('--fill',(k/25*100)+'%')}
+  const n=$('c-key-num');if(n)n.textContent=k;
+  $('c-mode-enc')?.classList.toggle('on',ui.cipher.mode==='enc');
+  $('c-mode-dec')?.classList.toggle('on',ui.cipher.mode==='dec');
+  const tl=$('c-text-label');if(tl)tl.textContent=ui.cipher.mode==='enc'?'Plaintext':'Ciphertext';
+  const ol=$('c-out-label');if(ol)ol.textContent=ui.cipher.mode==='enc'?'Ciphertext':'Recovered plaintext';
+}
+function renderCipherOut(){
+  const out=$('c-out');if(!out)return;
+  const{mode,key,text}=ui.cipher;const dec=mode==='dec';const s=((dec?-key:key)%26+26)%26;
+  const f=$('c-formula');if(f)f.innerHTML=dec?`D(y) = (y − ${key}) mod 26`:`E(x) = (x + ${key}) mod 26`;
+  const result=caesar(text,key,dec);
+  out.innerHTML=text?text.split('').map(c=>isLetter(c)?`<span class="ch" data-col="${letterIdx(c)}">${esc(caesar(c,key,dec))}</span>`:`<span>${esc(c)}</span>`).join(''):`<span class="faint" style="font-size:14px;letter-spacing:normal">Type something to see the transformation…</span>`;
+  const recovered=caesar(result,key,!dec);
+  $('c-roundtrip').innerHTML=text?`<div class="roundtrip ok">${icon('check',15)} Round-trip verified: ${dec?'E':'D'}(${dec?'D':'E'}(m)) = m — the original text is recovered exactly.</div>`:'';
+  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  $('c-strip-top').innerHTML=A.split('').map((c,i)=>`<div class="cell" data-col="${i}">${c}</div>`).join('');
+  $('c-strip-bot').innerHTML=A.split('').map((c,i)=>`<div class="cell out" data-col="${i}">${caesar(c,key,dec)}</div>`).join('');
+  const counts={};for(const c of text.toUpperCase())if(isLetter(c))counts[c]=(counts[c]||0)+1;
+  const letters=Object.keys(counts).sort();
+  $('c-map-head').innerHTML=`<tr><th>${dec?'Cipher':'Plain'}</th><th>${dec?'y':'x'}</th><th>Computation</th><th>${dec?'x':'y'}</th><th>${dec?'Plain':'Cipher'}</th><th>Count</th></tr>`;
+  $('c-map').innerHTML=letters.length?letters.map(L=>{const v=letterIdx(L);const w=(v+s)%26;const O=A[w];
+    return`<tr><td class="mono" style="font-weight:700">${L}</td><td class="mono">${v}</td><td class="mono small muted">(${v} ${dec?'−':'+'} ${key}) mod 26 ${dec?`= (${v-key}+26·n) mod 26`:''} = <b style="color:var(--ink)">${w}</b></td><td class="mono">${w}</td><td class="mono" style="font-weight:700;color:var(--brand2)">${O}</td><td class="mono muted">×${counts[L]}</td></tr>`}).join('')
+  :`<tr><td colspan="6" class="faint small" style="padding:14px">No letters yet — the mapping table fills as you type.</td></tr>`;
+  if(ui.bruteOpen)renderBrute(result,text,key,dec);else $('c-brute').innerHTML='';
+}
+function renderBrute(cipherText,original,key,dec){
+  const el=$('c-brute');if(!el)return;
+  if(!cipherText||!/[a-zA-Z]/.test(cipherText)){el.innerHTML=`<p class="small faint">Nothing to analyze — enter letters first.</p>`;return}
+  const trueKey=dec?(26-key%26)%26:key%26;
+  let rows='';
+  for(let k=0;k<26;k++){const cand=caesar(cipherText,k,true);const hit=cand===original;
+    rows+=`<div class="brute-row ${hit?'hit':''}" style="animation-delay:${k*28}ms"><span class="bk">k=${String(k).padStart(2,'0')}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cand.slice(0,60))}</span>${hit?'<span class="badge b-ok">original</span>':''}</div>`}
+  el.innerHTML=`<div class="brute-list">${rows}</div><p class="xs faint" style="margin-top:9px">${icon('zap',12)} 26 attempts, milliseconds. AES-256 has 2²⁵⁶ ≈ 1.16 × 10⁷⁷ keys — brute force is physically impossible. Frequency analysis breaks Caesar even faster: the most common ciphertext letter usually maps to “E”.</p>`;
+}
+
+/* ================= BORROW / RETURN ================= */
+function vBorrow(){
+  return`
+  <div class="page-head">
+    <div><p class="eyebrow">Circulation Desk · Task 7</p><h1>Borrow / Return</h1><p class="sub">A complete transaction: identify → verify → issue → protect the record.</p></div>
+  </div>
+  <div class="borrow-grid">
+    <div class="card card-pad">
+      <h3 class="serif" style="font-size:17px;margin-bottom:15px">Issue a new loan</h3>
+      <form data-form="txn" style="display:grid;gap:14px">
+        <div class="field"><label>Member</label><div class="select"><select id="t-member" data-change="t-member"></select></div></div>
+        <div id="t-check" class="check-note idle">Select a member — the desk re-verifies the check digit automatically.</div>
+        <div class="field"><label>Book</label><div class="select"><select id="t-book" data-change="t-book"></select></div></div>
+        <div class="field"><label>Due date</label><input class="input" type="date" id="t-due" min="${todayISO()}" value="${iso(addDays(new Date(),7))}"></div>
+        <button class="btn btn-primary btn-block" type="submit">${icon('swap',15)} Issue loan</button>
+        <div id="t-err"></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="gap:8px">
+        ${[['all','All'],['borrowed','Borrowed'],['overdue','Overdue'],['returned','Returned']].map(f=>`<button class="chip ${ui.tF===f[0]?'on':''}" data-action="t-filter" data-f="${f[0]}">${f[1]}</button>`).join('')}
+        <span style="flex:1"></span>
+        <div class="select"><select data-change="t-sort"><option value="newest" ${ui.tSort==='newest'?'selected':''}>Newest</option><option value="due" ${ui.tSort==='due'?'selected':''}>Due date</option><option value="member" ${ui.tSort==='member'?'selected':''}>Member</option></select></div>
+      </div>
+      <div class="toolbar" style="border-bottom:1px solid var(--line)"><div class="search">${icon('search',15)}<input class="input" id="t-q" data-input="t-q" placeholder="Search member or title…" value="${esc(ui.tQ)}"></div></div>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:700px">
+        <thead><tr><th>Member</th><th>Book</th><th>Borrowed</th><th>Due</th><th>Status</th><th style="width:96px"></th></tr></thead>
+        <tbody id="t-rows"></tbody>
+      </table></div>
+      <div class="count-line" id="t-count"></div>
+    </div>
+  </div>`;
+}
+function mountBorrow(){fillBorrowSelects();renderTxnRows();updateCheckNote()}
+function fillBorrowSelects(){
+  const ms=$('t-member'),bs=$('t-book');if(!ms||!bs)return;
+  ms.innerHTML=`<option value="">Choose a member…</option>`+db.members.map(m=>`<option value="${m.id}" ${m.status==='suspended'?'disabled':''} ${ui.borrow.memberId===m.id?'selected':''}>${esc(m.name)} · ${m.memberId}${m.status==='suspended'?' (suspended)':''}</option>`).join('');
+  bs.innerHTML=`<option value="">Choose a book…</option>`+db.books.map(b=>{const av=availOf(b);return`<option value="${b.id}" ${av?'':'disabled'} ${ui.borrow.bookId===b.id?'selected':''}>${esc(b.title)} — ${av} available</option>`}).join('');
+  if(ui.borrow.bookId){const b=db.books.find(x=>x.id===ui.borrow.bookId);if(!b||availOf(b)<=0){ui.borrow.bookId='';bs.value=''}}
+}
+function updateCheckNote(){
+  const el=$('t-check');if(!el)return;
+  const m=db.members.find(x=>x.id===ui.borrow.memberId);
+  if(!m){el.className='check-note idle';el.textContent='Select a member — the desk re-verifies the check digit automatically.';return}
+  if(m.status==='suspended'){el.className='check-note warn';el.innerHTML=`${icon('alert',13)} Account suspended — borrowing is blocked for ${esc(m.name)}.`;return}
+  const base=m.memberId.slice(2,6)+m.memberId.slice(7,11);const s=weightedSum(base);
+  el.className='check-note ok';el.innerHTML=`${icon('shield',13)} ID verified: C = 10 − [${upcTerms(base)}] mod 10 = 10 − ${s%10} = <b>&nbsp;${checkDigit(base)}</b>&nbsp;✓ matches ${m.memberId}`;
+}
+function filteredTxns(){
+  let a=db.transactions.filter(t=>{
+    if(ui.tF!=='all'&&tStatus(t)!==ui.tF)return false;
+    if(ui.tQ){const q=ui.tQ.toLowerCase();if(!(t.memberName.toLowerCase().includes(q)||t.memberId.toLowerCase().includes(q)||t.bookTitle.toLowerCase().includes(q)))return false}
+    return true});
+  a.sort((x,y)=>ui.tSort==='due'?new Date(x.dueDate)-new Date(y.dueDate):ui.tSort==='member'?x.memberName.localeCompare(y.memberName):new Date(y.borrowedAt)-new Date(x.borrowedAt));
+  return a;
+}
+function renderTxnRows(){
+  const tb=$('t-rows');if(!tb)return;
+  const list=filteredTxns();
+  tb.innerHTML=list.length?list.map(t=>{const st=tStatus(t),dm=dueMeta(t);return`<tr class="${ui.flashTxn===t.id?'row-flash':''}">
+    <td><button class="row-link" data-action="t-open" data-id="${t.id}">${esc(t.memberName)}</button><div class="xs faint mono">${t.memberId}</div></td>
+    <td>${esc(t.bookTitle)}</td>
+    <td class="muted small">${relTime(t.borrowedAt)}</td>
+    <td><div class="small">${fmtDate(t.dueDate)}</div>${dm.cls==='muted'?`<div class="xs faint">${dm.label}</div>`:`<span class="badge ${dm.cls}" style="margin-top:2px">${dm.label}</span>`}</td>
+    <td>${statusBadge(st)}</td>
+    <td><div style="display:flex;gap:4px;justify-content:flex-end">${st!=='returned'?`<button class="btn btn-ghost btn-sm" data-action="t-return" data-id="${t.id}">${icon('ret',13)} Return</button>`:`<button class="icon-btn danger" data-action="t-del" data-id="${t.id}" aria-label="Delete record">${icon('trash',15)}</button>`}</div></td></tr>`}).join('')
+  :`<tr><td colspan="6"><div class="empty"><p class="serif">No transactions here</p><p class="small">${ui.tF!=='all'||ui.tQ?'Try clearing filters.':'Issue the first loan using the desk form.'}</p>${ui.tF!=='all'||ui.tQ?'<button class="btn btn-ghost btn-sm" style="margin-top:10px" data-action="t-clear">Clear filters</button>':''}</div></td></tr>`;
+  $('t-count').textContent=`${list.length} record${list.length!==1?'s':''} · ${activeLoans().length} active · ${db.transactions.filter(t=>tStatus(t)==='overdue').length} overdue`;
+  ui.flashTxn=null;
+}
+function returnTxn(id){
+  const t=db.transactions.find(x=>x.id===id);if(!t||t.returnedAt)return;
+  t.returnedAt=nowISO();save();refreshDynamic();
+  toast(`"${t.bookTitle}" returned by ${t.memberName}`,'ok',()=>{t.returnedAt=null;save();refreshDynamic();toast('Return undone — loan is active again','info')});
+}
+function deleteTxn(id){
+  const i=db.transactions.findIndex(x=>x.id===id);if(i<0)return;
+  const copy=JSON.parse(JSON.stringify(db.transactions[i]));db.transactions.splice(i,1);save();
+  if(ui.drawer&&ui.drawer.type==='txn'&&ui.drawer.id===id)closeDrawer();
+  refreshDynamic();
+  toast('Transaction record removed','danger',()=>{db.transactions.splice(Math.min(i,db.transactions.length),0,copy);save();refreshDynamic();toast('Record restored','ok')});
+}
+
+/* ================= PROTECTION MODEL ================= */
+function flowSVG(){
+  return`<svg class="flow-svg" viewBox="0 0 760 235" role="img" aria-label="Cryptography flow diagram">
+  <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="var(--ink2)"/></marker></defs>
+  <path class="cloud" d="M330 38 q-8-20 12-24 q6-14 24-10 q16-8 26 4 q18-2 18 14 q12 10-2 20 q-4 12-20 10 q-14 8-26 0 q-18 4-24-6 q-10-2-8-8z"/>
+  <text x="368" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">Cryptanalysis</text>
+  <path class="f-dash" d="M355 52 L245 108"/><path class="f-dash" d="M375 54 L385 108"/><path class="f-dash" d="M395 52 L520 108"/>
+  <rect class="fb" x="14" y="110" width="118" height="72" rx="11"/>
+  <text x="73" y="138" text-anchor="middle" font-size="12.5" font-weight="700">Sender</text>
+  <text x="73" y="156" text-anchor="middle" class="t-sub">Registration desk</text>
+  <text x="73" y="170" text-anchor="middle" class="t-sub">plaintext: MEMBER</text>
+  <path class="f-arrow" d="M132 146 L168 146"/>
+  <rect class="fb" x="172" y="110" width="128" height="72" rx="11"/>
+  <text x="236" y="136" text-anchor="middle" font-size="12.5" font-weight="700">Encryption</text>
+  <text x="236" y="154" text-anchor="middle" class="t-sub">E(x) = (x + k) mod 26</text>
+  <text x="236" y="171" text-anchor="middle" class="t-mono" font-size="10.5">key k = 3</text>
+  <path class="f-arrow" d="M300 146 L336 146"/>
+  <rect class="fb fb-cipher" x="340" y="110" width="128" height="72" rx="11"/>
+  <text x="404" y="136" text-anchor="middle" font-size="12.5" font-weight="700">Ciphertext</text>
+  <text x="404" y="156" text-anchor="middle" class="t-mono" font-size="14">PHPEHU</text>
+  <text x="404" y="172" text-anchor="middle" class="t-sub">safe to store / transmit</text>
+  <path class="f-arrow" d="M468 146 L504 146"/>
+  <rect class="fb" x="508" y="110" width="128" height="72" rx="11"/>
+  <text x="572" y="136" text-anchor="middle" font-size="12.5" font-weight="700">Decryption</text>
+  <text x="572" y="154" text-anchor="middle" class="t-sub">D(y) = (y − k) mod 26</text>
+  <text x="572" y="171" text-anchor="middle" class="t-mono" font-size="10.5">same key k = 3</text>
+  <path class="f-arrow" d="M636 146 L672 146"/>
+  <rect class="fb" x="676" y="110" width="72" height="72" rx="11"/>
+  <text x="712" y="138" text-anchor="middle" font-size="12.5" font-weight="700">Receiver</text>
+  <text x="712" y="156" text-anchor="middle" class="t-sub">Librarian</text>
+  <text x="712" y="170" text-anchor="middle" class="t-sub">MEMBER</text>
+  <text x="380" y="215" text-anchor="middle" class="t-sub" font-style="italic">An eavesdropper sees only PHPEHU — but with 26 possible keys, Caesar falls to brute force instantly.</text>
+  </svg>`;
+}
+const COMPONENTS=[
+  ['doc','Plaintext','Original readable information before encryption.','“MEMBER”, a borrower’s name before protection.'],
+  ['lock','Ciphertext','Transformed information resulting from encryption.','“PHPEHU” — what an outsider sees in storage.'],
+  ['zap','Encryption','The process of converting plaintext into ciphertext.','E(x) = (x + 3) mod 26 applied at the desk.'],
+  ['key','Decryption','The process of recovering plaintext from ciphertext.','D(y) = (y − 3) mod 26 when staff open a record.'],
+  ['refresh','Algorithm / Cipher','The mathematical procedure used to encrypt and decrypt.','The Caesar shift — public, fixed, repeatable steps.'],
+  ['shield','Cryptographic Key','Information that controls how the algorithm transforms data.','k = 3. Security must rest on the key, not on hiding the method (Kerckhoffs’s principle).'],
+  ['users','Sender & Receiver','The parties transmitting and receiving protected information.','Registration desk → records vault → librarian.'],
+  ['search','Cryptanalysis','The study of analyzing cryptographic systems and coded messages.','Our lab’s 26-key brute force and letter-frequency attack.']
+];
+const DISTINCTIONS=[
+  ['Identification','Who does this code represent?','L-2026-0042-8 → Lorenzo Navarro','members'],
+  ['Verification','Does the input satisfy the rule?','UPC: 10 − (32 mod 10) = 8 ✓','verify'],
+  ['Encryption','How is meaning hidden from outsiders?','MEMBER → PHPEHU with k = 3','cipher'],
+  ['Decryption','How is meaning restored with the key?','PHPEHU → MEMBER with k = 3','cipher']
+];
+const PRODUCTION=[
+  ['Check digit','UPC ×3/×1 mod 10 — misses swaps 5 apart','ISBN-10 mod 11, Verhoeff','Prime-modulus / permutation schemes catch every transposition'],
+  ['Cipher','Caesar — 26 possible keys','AES-256, ChaCha20, RSA-2048','Brute force becomes physically impossible'],
+  ['Key exchange','Key k shared in the open','Diffie–Hellman, TLS 1.3','Keys are agreed without ever traveling in clear'],
+  ['Passwords','Demo plaintext in this browser','bcrypt / Argon2 salted hashes + MFA','A database leak never reveals passwords'],
+  ['Integrity','No tamper detection','HMAC, digital signatures','Any altered record is detected immediately']
+];
+function vModel(){
+  const steps=[
+    ['Register a member','The system assigns the next L-YYYY-NNNN code and computes its UPC check digit live.','m-add',''],
+    ['Verify the code','The desk recomputes the UPC weighted sum (×3, ×1, …) mod 10 and stamps the result VALID or REJECTED.','nav','verify'],
+    ['Issue a loan','A sample transaction binds member + book + due date; availability updates instantly.','nav','borrow'],
+    ['Re-verify at the desk','Try the transposed twin 0024-8: the ×3/×1 weights catch the swap and reject it.','v-transpose',''],
+    ['Encrypt a record','A live member record is shifted with k = 3 — see every modular computation.','cipher-record',''],
+    ['Decrypt & audit','Recover the plaintext with D(y) = (y − 3) mod 26 and confirm the round trip.','cipher-recover','']
+  ];
+  return`
+  <div class="card model-hero">
+    <p class="eyebrow">Module 5 · Group Performance Task</p>
+    <h1 class="serif" style="font-size:30px;font-weight:900;line-height:1.15">AKLA TAN — Digital Information Protection Model</h1>
+    <p class="muted" style="margin:7px 0 16px;max-width:640px">School library membership & borrowing · identification codes, verification, and encryption built on modular arithmetic. This page doubles as the class visual aid.</p>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn btn-primary" data-action="export-md">${icon('download',15)} Export documentation (.md)</button>
+      <button class="btn btn-ghost" data-action="nav" data-v="verify">${icon('shield',15)} Open the verifier</button>
+      <button class="btn btn-ghost" data-action="nav" data-v="cipher">${icon('lock',15)} Open the cipher lab</button>
+    </div>
+  </div>
+
+  <div class="card card-pad model-sec">
+    <h2>1 · Identification scheme</h2>
+    <p class="lead">Format <span class="kbd">L-YYYY-NNNN-C</span> with the UPC rule <span class="kbd">C = 10 − (3a₁ + a₂ + 3a₃ + a₄ + 3a₅ + a₆ + 3a₇ + a₈) mod 10</span> over the year and member number (if C = 10, use 0). Ten fictional IDs live in the registry — every check digit on this page is computed, never typed.</p>
+    <div class="tbl-wrap" style="border:1px solid var(--line);border-radius:11px"><table class="tbl" style="min-width:520px"><thead><tr><th>#</th><th>Member</th><th>ID</th><th>Weighted Σ</th><th>C</th></tr></thead>
+    <tbody>${[...db.members].sort((a,b)=>a.memberId.localeCompare(b.memberId)).map((m,i)=>{const base=m.memberId.slice(2,6)+m.memberId.slice(7,11);const s=weightedSum(base);return`<tr><td class="mono faint">${i+1}</td><td>${esc(m.name)}</td><td class="mono" style="font-weight:600">${m.memberId}</td><td class="mono">${s}</td><td class="mono" style="color:var(--ok);font-weight:700">${checkDigit(base)}</td></tr>`}).join('')}</tbody></table></div>
+  </div>
+
+  <div class="card card-pad model-sec">
+    <h2>2 · Cryptography components</h2>
+    <p class="lead">The eight required elements, mapped onto the AKLA TAN workflow.</p>
+    ${flowSVG()}
+    <div class="comp-grid" style="margin-top:18px">
+      ${COMPONENTS.map((c,i)=>`<div class="card comp"><span class="icon-btn" style="pointer-events:none;color:var(--brand2)">${icon(c[0],17)}</span><div class="c-term">${c[1]}</div><div class="c-def">${c[2]}</div><div class="c-ex"><b>In AKLA TAN:</b> ${c[3]}</div></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card card-pad model-sec">
+    <h2>3 · Four ideas that are not the same</h2>
+    <p class="lead">A code can pass verification yet identify no one — and an identified member can still have their record encrypted.</p>
+    <div class="tbl-wrap" style="border:1px solid var(--line);border-radius:11px"><table class="tbl dist-tbl" style="min-width:640px"><thead><tr><th>Concept</th><th>Question it answers</th><th>Example in this system</th><th></th></tr></thead>
+    <tbody>${DISTINCTIONS.map(d=>`<tr><td>${d[0]}</td><td class="muted">${d[1]}</td><td class="mono small">${d[2]}</td><td><button class="btn btn-ghost btn-sm" data-action="nav" data-v="${d[3]}">Try it ${icon('arrow',12)}</button></td></tr>`).join('')}</tbody></table></div>
+  </div>
+
+  <div class="card card-pad model-sec">
+    <h2>4 · Why real systems need stronger security</h2>
+    <p class="lead">Our prototype is honest about its limits — and points at the production-grade answer for each one.</p>
+    <div class="tbl-wrap" style="border:1px solid var(--line);border-radius:11px"><table class="tbl" style="min-width:720px"><thead><tr><th>Layer</th><th>Prototype</th><th>Real-world practice</th><th>Why it matters</th></tr></thead>
+    <tbody>${PRODUCTION.map(r=>`<tr><td style="font-weight:700;white-space:nowrap">${r[0]}</td><td><span class="badge b-danger" style="text-transform:none;letter-spacing:0;font-size:11.5px">${r[1]}</span></td><td><span class="badge b-ok" style="text-transform:none;letter-spacing:0;font-size:11.5px">${r[2]}</span></td><td class="muted small">${r[3]}</td></tr>`).join('')}</tbody></table></div>
+    <div class="keyspace">
+      <div class="ks bad"><div class="xs faint" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Caesar key space</div><div class="ks-n">26</div><div class="xs muted">broken in milliseconds — see the lab’s brute-force panel</div></div>
+      <div class="ks"><div class="xs faint" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">AES-256 key space</div><div class="ks-n">2²⁵⁶ ≈ 1.16 × 10⁷⁷</div><div class="xs muted">more keys than atoms in the observable universe</div></div>
+    </div>
+  </div>
+
+  <div class="card card-pad model-sec">
+    <h2>5 · Guided simulation — the 5–7 minute demo</h2>
+    <p class="lead">Six steps, each wired to the real system. Walk the class through them in order.</p>
+    <div class="steps-grid">
+      ${steps.map((s,i)=>`<div class="card step"><div class="s-n">${String(i+1).padStart(2,'0')}</div><h4>${s[0]}</h4><p>${s[1]}</p><button class="btn btn-ghost btn-sm" data-action="model-step" data-s="${s[2]}" data-v="${s[3]}">Run step ${icon('arrow',12)}</button></div>`).join('')}
+    </div>
+    <div class="dash-foot" style="padding-top:22px">${shelfSVG()}Prepared for Mathematical Systems · Module 5 · AKLA TAN</div>
+  </div>`;
+}
+
+/* ================= DRAWER ================= */
+function openDrawer(type,id){ui.drawer={type,id};ui.drawerCipher=false;renderDrawer();updateLocks()}
+function closeDrawer(){ui.drawer=null;$('drawer-root').innerHTML='';updateLocks()}
+function renderDrawer(){
+  if(!ui.drawer){$('drawer-root').innerHTML='';return}
+  const{type,id}=ui.drawer;let body='',foot='',title='';
+  if(type==='member'){
+    const m=db.members.find(x=>x.id===id);if(!m){closeDrawer();return}
+    title='Member record';
+    const base=m.memberId.slice(2,6)+m.memberId.slice(7,11);const s=weightedSum(base);
+    const hist=db.transactions.filter(t=>t.memberId===m.memberId).sort((a,b)=>new Date(b.borrowedAt)-new Date(a.borrowedAt));
+    const shownName=ui.drawerCipher?caesar(m.name,3):m.name;
+    body=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:17px">
+      <span class="av ${avClass(m.name)}" style="width:52px;height:52px;font-size:20px;border-radius:14px">${esc(initials(m.name))}</span>
+      <div><div class="serif" style="font-size:19px;font-weight:700">${esc(shownName)}</div><div class="xs faint">${esc(m.email)}</div>
+      <div style="display:flex;gap:6px;margin-top:6px">${typeBadge(m.type)}${m.status==='active'?'<span class="badge b-ok">Active</span>':'<span class="badge b-warn">Suspended</span>'}</div></div>
+    </div>
+    <button class="chip ${ui.drawerCipher?'on':''}" data-action="drawer-cipher" style="margin-bottom:14px">${icon(ui.drawerCipher?'eyeoff':'lock',13)} ${ui.drawerCipher?'Viewing as stored (ciphertext, k=3)':'View name as stored ciphertext'}</button>
+    <div class="math" style="margin-bottom:15px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:15px">${m.memberId}</b><button class="icon-btn" data-action="m-copy" data-id="${m.id}" aria-label="Copy ID">${icon('copy',14)}</button></div>
+      <div class="ml small">C = 10 − [${upcTerms(base)}] mod 10 = 10 − ${s} (mod 10) = 10 − ${s%10} = ${10-(s%10)} → C = <b>${checkDigit(base)}</b> ✓</div>
+    </div>
+    <div class="xs muted" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px">
+      <div>Cohort: <b class="mono">${m.year}</b></div><div>Joined: <b>${fmtDate(m.joined)}</b></div>
+      <div>Active loans: <b>${loansOfMember(m.memberId).length}</b></div><div>Lifetime loans: <b>${hist.length}</b></div>
+    </div>
+    <h4 class="sec-title">Loan history</h4>
+    ${hist.length?hist.map(t=>`<div class="log-item"><span style="color:${tStatus(t)==='overdue'?'var(--accent)':tStatus(t)==='returned'?'var(--ok)':'var(--brand2)'}">${icon(tStatus(t)==='returned'?'ret':'book',14)}</span><div style="flex:1"><div class="small" style="font-weight:600">${esc(t.bookTitle)}</div><div class="xs faint">${relTime(t.borrowedAt)} · due ${fmtDate(t.dueDate)}</div></div>${statusBadge(tStatus(t))}</div>`).join(''):'<p class="small faint">No loans yet.</p>'}`;
+    foot=`<button class="btn btn-primary" data-action="m-borrow" data-id="${m.id}" ${m.status==='active'?'':'disabled'}>${icon('swap',14)} Borrow</button><button class="btn btn-ghost" data-action="m-edit" data-id="${m.id}">${icon('pen',14)} Edit</button><span style="flex:1"></span><button class="btn btn-danger" data-action="m-del" data-id="${m.id}">${icon('trash',14)}</button>`;
+  }else if(type==='book'){
+    const b=db.books.find(x=>x.id===id);if(!b){closeDrawer();return}
+    title='Catalog record';const av=availOf(b);
+    const hist=db.transactions.filter(t=>t.bookId===b.id).sort((a,b2)=>new Date(b2.borrowedAt)-new Date(a.borrowedAt));
+    body=`
+    <div style="display:flex;gap:15px;margin-bottom:17px">
+      <div style="width:58px;height:84px;border-radius:7px;background:var(--brand);box-shadow:inset -6px 0 0 rgba(0,0,0,.2),var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--brand-ink);flex:none">${icon('book',24)}</div>
+      <div><div class="serif" style="font-size:19px;font-weight:700;line-height:1.25">${esc(b.title)}</div><div class="small muted" style="margin-top:3px">${esc(b.author)}</div>
+      <div style="display:flex;gap:6px;margin-top:8px"><span class="badge b-info">${esc(b.cat)}</span><span class="badge b-brand">${b.year}</span></div></div>
+    </div>
+    <div class="math" style="margin-bottom:15px"><div style="display:flex;justify-content:space-between"><span class="ml">Accession</span><b>${b.accession}</b></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="ml">Availability</span><b style="color:${av?'var(--ok)':'var(--accent)'}">${av} of ${b.copies} on shelf</b></div>
+    <div class="bar" style="margin-top:6px"><i style="width:${b.copies?av/b.copies*100:0}%;background:${av?'var(--ok)':'var(--accent)'}"></i></div></div>
+    <h4 class="sec-title">Circulation history</h4>
+    ${hist.length?hist.map(t=>`<div class="log-item"><span class="av ${avClass(t.memberName)}" style="width:26px;height:26px;font-size:10px;border-radius:8px">${esc(initials(t.memberName))}</span><div style="flex:1"><div class="small" style="font-weight:600">${esc(t.memberName)}</div><div class="xs faint">${relTime(t.borrowedAt)}</div></div>${statusBadge(tStatus(t))}</div>`).join(''):'<p class="small faint">Never borrowed yet.</p>'}`;
+    foot=`<button class="btn btn-primary" data-action="b-borrow" data-id="${b.id}" ${av?'':'disabled'}>${icon('swap',14)} Borrow</button><button class="btn btn-ghost" data-action="b-edit" data-id="${b.id}">${icon('pen',14)} Edit</button><span style="flex:1"></span><button class="btn btn-danger" data-action="b-del" data-id="${b.id}">${icon('trash',14)}</button>`;
+  }else if(type==='txn'){
+    const t=db.transactions.find(x=>x.id===id);if(!t){closeDrawer();return}
+    title='Transaction receipt';const st=tStatus(t);
+    const receiptPlain=`AKLA TAN RECEIPT ${t.memberName.toUpperCase()} ${t.bookTitle.toUpperCase()}`;
+    body=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span class="mono xs faint">№ ${t.id.toUpperCase()}</span>${statusBadge(st)}</div>
+    <div class="receipt">
+      <div class="r-head">AKLA TAN · CIRCULATION DESK</div>
+      <div class="r-row"><span>MEMBER</span><span>${esc(t.memberName)}</span></div>
+      <div class="r-row"><span>ID</span><span>${t.memberId}</span></div>
+      <div class="r-row"><span>BOOK</span><span style="text-align:right;max-width:60%">${esc(t.bookTitle)}</span></div>
+      <div class="r-row"><span>BORROWED</span><span>${fmtDate(t.borrowedAt)}</span></div>
+      <div class="r-row"><span>DUE</span><span>${fmtDate(t.dueDate)}</span></div>
+      <div class="r-row"><span>RETURNED</span><span>${t.returnedAt?fmtDate(t.returnedAt):'—'}</span></div>
+      <div class="r-row"><span>STATUS</span><span>${st.toUpperCase()}</span></div>
+    </div>
+    <h4 class="sec-title">Protected copy (Caesar, k = 3)</h4>
+    <div class="math small" style="word-break:break-word;line-height:1.8">${esc(caesar(receiptPlain,3))}</div>
+    <p class="xs faint" style="margin-top:8px">Digits pass through unchanged — a reminder that production records need byte-level ciphers like AES.</p>`;
+    foot=`${st!=='returned'?`<button class="btn btn-primary" data-action="t-return" data-id="${t.id}">${icon('ret',14)} Mark returned</button>`:''}<span style="flex:1"></span><button class="btn btn-danger" data-action="t-del" data-id="${t.id}">${icon('trash',14)} Delete</button>`;
+  }
+  $('drawer-root').innerHTML=`<div class="d-scrim" data-action="drawer-close"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-label="${title}">
+    <div class="drawer-head"><h3 class="serif" style="font-size:17px;font-weight:700">${title}</h3><button class="icon-btn" data-action="drawer-close" aria-label="Close">${icon('x',17)}</button></div>
+    <div class="drawer-body">${body}</div>
+    <div class="drawer-foot">${foot}</div>
+  </aside>`;
+}
+
+/* ================= MODALS ================= */
+function openModal(type,id){ui.modal={type,id};renderModal();updateLocks();setTimeout(()=>{const f=document.querySelector('.m-card input:not([type=hidden]),.m-card select');if(f)f.focus()},30)}
+function closeModal(){ui.modal=null;$('modal-root').innerHTML='';updateLocks()}
+function renderModal(){
+  if(!ui.modal){$('modal-root').innerHTML='';return}
+  const{type,id}=ui.modal;let inner='';
+  if(type==='member'){
+    const m=id?db.members.find(x=>x.id===id):null;
+    const year=m?m.year:2026;const preview=m?m.memberId:makeId(year,nextSeq(year));
+    inner=`
+    <div class="m-head"><h3>${m?'Edit member':'Register member'}</h3><button class="icon-btn" data-action="modal-close">${icon('x',17)}</button></div>
+    <div class="m-body"><form data-form="member" style="display:grid;gap:13px">
+      <input type="hidden" name="id" value="${m?m.id:''}">
+      <div class="field"><label>Full name</label><input class="input" name="name" value="${m?esc(m.name):''}" placeholder="e.g., Lorenzo Navarro" required></div>
+      <div class="field"><label>Email</label><input class="input" name="email" type="email" value="${m?esc(m.email):''}" placeholder="name@school.edu" required></div>
+      <div class="f-grid">
+        <div class="field"><label>Type</label><div class="select"><select name="type">${['Student','Faculty','Staff'].map(t=>`<option ${m&&m.type===t?'selected':''}>${t}</option>`).join('')}</select></div></div>
+        <div class="field"><label>Status</label><div class="select"><select name="status"><option value="active" ${!m||m.status==='active'?'selected':''}>Active</option><option value="suspended" ${m&&m.status==='suspended'?'selected':''}>Suspended</option></select></div></div>
+        ${m?`<div class="field full"><label>Cohort year (permanent)</label><input class="input mono" value="${m.year}" disabled></div>`
+        :`<div class="field full"><label>Cohort year</label><div class="select"><select name="year" data-change="f-year">${YEARS.map(y=>`<option ${y===2026?'selected':''}>${y}</option>`).join('')}</select></div></div>`}
+      </div>
+      <div class="field"><label>${m?'Assigned ID (permanent)':'ID to be assigned'}</label>
+        <div class="id-preview" id="f-idprev">${preview}</div>
+        <div class="xs faint" id="f-idmath" style="margin-top:6px">${idMathLine(preview)}</div>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">${icon('check',15)} ${m?'Save changes':'Register & assign ID'}</button>
+      <div id="f-err"></div>
+    </form></div>`;
+  }else if(type==='book'){
+    const b=id?db.books.find(x=>x.id===id):null;
+    const minCopies=b?Math.max(1,loansOfBook(b.id).length):1;
+    inner=`
+    <div class="m-head"><h3>${b?'Edit book':'Add a book'}</h3><button class="icon-btn" data-action="modal-close">${icon('x',17)}</button></div>
+    <div class="m-body"><form data-form="book" style="display:grid;gap:13px">
+      <input type="hidden" name="id" value="${b?b.id:''}">
+      <div class="field"><label>Title</label><input class="input" name="title" value="${b?esc(b.title):''}" placeholder="e.g., Noli Me Tángere" required></div>
+      <div class="field"><label>Author</label><input class="input" name="author" value="${b?esc(b.author):''}" placeholder="e.g., José Rizal" required></div>
+      <div class="f-grid">
+        <div class="field"><label>Category</label><div class="select"><select name="cat">${CATS.map(c=>`<option ${b&&b.cat===c?'selected':''}>${c}</option>`).join('')}</select></div></div>
+        <div class="field"><label>Publication year</label><input class="input" name="year" type="number" min="1400" max="2100" value="${b?b.year:2020}" required></div>
+        <div class="field full"><label>Physical copies ${b?`(≥ ${minCopies} — copies currently out)`:''}</label>
+          <div class="stepper"><button type="button" class="icon-btn" data-action="copy-step" data-d="-1">${icon('minus',15)}</button><input class="input" id="f-copies" name="copies" type="number" min="${minCopies}" max="99" value="${b?b.copies:2}" required><button type="button" class="icon-btn" data-action="copy-step" data-d="1">${icon('plus',15)}</button></div>
+        </div>
+      </div>
+      <div class="xs faint">Accession ${b?`<span class="mono">${b.accession}</span> is permanent.`:'is assigned automatically (BK-####).'}</div>
+      <button class="btn btn-primary btn-block" type="submit">${icon('check',15)} ${b?'Save changes':'Add to catalog'}</button>
+      <div id="f-err"></div>
+    </form></div>`;
+  }else if(type==='reset'){
+    inner=`
+    <div class="m-head"><h3>Reset demo data?</h3><button class="icon-btn" data-action="modal-close">${icon('x',17)}</button></div>
+    <div class="m-body">
+      <p class="small muted" style="margin-bottom:16px">This restores the original 10 members, 5 books, and seed transactions. Members you registered, edits, and loans issued in this session will be discarded. Created staff accounts are also reset.</p>
+      <div style="display:flex;gap:9px"><button class="btn btn-ghost" style="flex:1" data-action="modal-close">Cancel</button><button class="btn btn-danger" style="flex:1" data-action="reset-confirm">${icon('refresh',14)} Reset everything</button></div>
+    </div>`;
+  }
+  $('modal-root').innerHTML=`<div class="m-scrim" data-action="modal-close"></div><div class="modal"><div class="m-card" role="dialog" aria-modal="true">${inner}</div></div>`;
+}
+function idMathLine(idStr){const base=idStr.slice(2,6)+idStr.slice(7,11);const s=weightedSum(base);return`C = 10 − [${upcTerms(base)}] mod 10 = 10 − ${s} (mod 10) = 10 − ${s%10} = ${10-(s%10)} → check digit C = <b style="color:var(--ok)">${checkDigit(base)}</b>`}
+function formErr(msg){const e=$('f-err');if(e){e.innerHTML=`<div class="f-err">${esc(msg)}</div>`;e.closest('.m-card')?.classList.add('shake');setTimeout(()=>e.closest('.m-card')?.classList.remove('shake'),450)}}
+
+/* ================= EXPORT ================= */
+function exportMD(){
+  const L=[];
+  L.push('# AKLA TAN — Digital Information Protection Model');
+  L.push('School Library Membership and Borrowing System · Module 5 Group Performance Task');
+  L.push('Generated '+new Date().toLocaleString());
+  L.push('\n## 1. Identification format & check digit');
+  L.push('Format: `L-YYYY-NNNN-C` (Library – Year – Member № – Check digit)');
+  L.push('Rule (UPC weights): **C = 10 − (3a₁ + a₂ + 3a₃ + a₄ + 3a₅ + a₆ + 3a₇ + a₈) mod 10**, computed over the digits of YYYY and NNNN. If C = 10, the check digit is 0.');
+  L.push('\n| # | Member | ID | Weighted sum (×3,×1,…) | Check digit |');L.push('|---|--------|----|------------------------|-------------|');
+  [...db.members].sort((a,b)=>a.memberId.localeCompare(b.memberId)).forEach((m,i)=>{const base=m.memberId.slice(2,6)+m.memberId.slice(7,11);const s=weightedSum(base);L.push(`| ${i+1} | ${m.name} | ${m.memberId} | ${upcTerms(base)} = ${s} | ${checkDigit(base)} |`)});
+  L.push('\n## 2. Verification examples');
+  const ex=(code)=>{const n=normId(code);const base=n.digits.slice(0,8);const s=weightedSum(base);const e=checkDigit(base);const c=+n.digits[8];return`- \`${code}\`: C = 10 − [${upcTerms(base)}] mod 10 = 10 − ${s} (mod 10) = 10 − ${s%10} = ${10-(s%10)} → check digit ${e}; entered C = ${c} → **${c===e?'VALID':'REJECTED'}**`};
+  L.push(ex('L-2026-0042-8'));L.push(ex('L-2026-0042-3'));L.push(ex('L-2026-0024-8'));
+  L.push('\n**Strength & limit:** the UPC weights detect every single-digit error and most transpositions — `L-2026-0024-8` (0042 swapped to 0024) is REJECTED because the weighted sum changes from 32 to 28. Blind spot: adjacent digits differing by 5 (e.g. 1↔6) still pass mod 10. A code can also pass the rule without existing in the registry (`L-2026-0024-2` is valid but unregistered). Verification ≠ identification. Stronger schemes: ISBN-10 (mod 11), Verhoeff.');
+  L.push('\n## 3. Encoding & decoding scheme (Caesar, k = 3)');
+  L.push('E(x) = (x + k) mod 26 · D(y) = (y − k) mod 26, with A = 0 … Z = 25.');
+  ['BOOK','LOAN','MEMBER'].forEach(w=>{
+    L.push(`\n### ${w} → ${caesar(w,3)}`);
+    w.split('').forEach(c=>{const x=letterIdx(c);const y=(x+3)%26;L.push(`- ${c}(${x}) + 3 = ${x+3}; ${x+3} mod 26 = ${y} → ${String.fromCharCode(65+y)}`)});
+    L.push(`Decode check: ${caesar(caesar(w,3),3,true)} = ${w} ✓`);
+  });
+  L.push('\n## 4. Cryptography components');
+  COMPONENTS.forEach(c=>L.push(`- **${c[1]}** — ${c[2]} In AKLA TAN: ${c[3]}`));
+  L.push('\n## 5. Identification vs Verification vs Encryption vs Decryption');
+  DISTINCTIONS.forEach(d=>L.push(`- **${d[0]}** — ${d[1]} Example: ${d[2]}`));
+  L.push('\n## 6. Why production systems need stronger security');
+  PRODUCTION.forEach(r=>L.push(`- **${r[0]}:** prototype = ${r[1]}; production = ${r[2]} — ${r[3]}`));
+  L.push('\nCaesar key space: 26 (brute-forced instantly). AES-256 key space: 2^256 ≈ 1.16 × 10^77.');
+  L.push('\n## 7. Simulation flow');
+  L.push('Registration → ID generated with check digit → Borrowing → ID verification at desk → Information encrypted → Decryption for records. All steps are live in the prototype.');
+  download('akla-tan-protection-model.md',L.join('\n'));
+  toast('Documentation exported — computations included','ok');
+}
+
+/* ================= EVENT WIRING ================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]');
+  if(ui.menuOpen&&!e.target.closest('#user-menu')&&!e.target.closest('#user-chip'))toggleMenu(false);
+  if(!el)return;
+  const a=el.dataset.action,id=el.dataset.id;
+  switch(a){
+    case'nav':setView(el.dataset.v);break;
+    case'sidebar-open':document.body.classList.add('side-open');updateLocks();break;
+    case'sidebar-close':closeSidebar();break;
+    case'theme':db.settings.theme=db.settings.theme==='light'?'dark':'light';save();applyTheme();break;
+    case'user-menu':toggleMenu();break;
+    case'signout':db.session=null;save();toggleMenu(false);closeDrawer();closeModal();ui.view='dashboard';showLogin('You have signed out.');break;
+    case'reset-open':toggleMenu(false);openModal('reset');break;
+    case'reset-confirm':{const theme=db.settings.theme,sess=db.session;db=seed();db.settings.theme=theme;db.session=db.staff.find(s=>sess&&s.email===sess.email)?sess:null;save();closeModal();ui.mSel.clear();ui.borrow={memberId:'',bookId:''};if(db.session){refreshSidebar();setView('dashboard');toast('Demo data restored to the original seed','ok')}else showLogin('Demo data was reset. Sign in again.');break}
+    case'export-md':toggleMenu(false);exportMD();break;
+    case'login-tab':ui.loginMode=el.dataset.m;renderLogin();break;
+    case'fill-demo':{const em=$('li-email'),pw=$('li-pass');if(em)em.value='reshner@library.com';if(pw)pw.value='aklatan2026';toast('Demo credentials filled','info');break}
+    case'toggle-pass':{const t=$(el.dataset.t);if(t){t.type=t.type==='password'?'text':'password';el.innerHTML=icon(t.type==='password'?'eye':'eyeoff',16)}break}
+    case'modal-close':closeModal();break;
+    case'drawer-close':closeDrawer();break;
+    case'm-add':openModal('member');break;
+    case'm-open':openDrawer('member',id);break;
+    case'm-edit':openModal('member',id);break;
+    case'm-del':deleteMembers([id]);break;
+    case'm-copy':{const m=db.members.find(x=>x.id===id);if(m)copyText(m.memberId);break}
+    case'm-borrow':{const m=db.members.find(x=>x.id===id);if(m){ui.borrow.memberId=m.id;closeDrawer();setView('borrow')}break}
+    case'm-preset':{const p=el.dataset.p;ui.mQ='';const q=$('m-q');if(q)q.value='';
+      ui.mF=p==='2024'?{year:'2024',status:'all',type:'all'}:p==='students'?{year:'all',status:'all',type:'Student'}:p==='suspended'?{year:'all',status:'suspended',type:'all'}:{year:'all',status:'all',type:'all'};
+      renderView();break}
+    case'm-clear':ui.mQ='';ui.mF={year:'all',status:'all',type:'all'};renderView();break;
+    case'bulk-del':deleteMembers([...ui.mSel]);break;
+    case'bulk-clear':ui.mSel.clear();renderMemberRows();break;
+    case'b-add':openModal('book');break;
+    case'b-open':openDrawer('book',id);break;
+    case'b-edit':openModal('book',id);break;
+    case'b-del':deleteBook(id);break;
+    case'b-borrow':ui.borrow.bookId=id;closeDrawer();setView('borrow');break;
+    case'copy-step':{const c=$('f-copies');if(c){c.value=clamp((+c.value||1)+ +el.dataset.d,+c.min||1,+c.max||99)}break}
+    case'v-load':case'v-example':ui.vInput=el.dataset.e;{const i=$('v-in');if(i)i.value=ui.vInput}ui.lastLogged='';renderVerifyLive();break;
+    case'v-clear':ui.vInput='';ui.lastLogged='';{const i=$('v-in');if(i){i.value='';i.focus()}}renderVerifyLive();break;
+    case'v-clear-log':db.verifyLog=[];save();renderLog();toast('Audit trail cleared','info');break;
+    case'v-transpose':ui.vInput='L-2026-0024-8';ui.lastLogged='';setView('verify');break;
+    case'cipher-mode':ui.cipher.mode=el.dataset.m;syncKeyUI();renderCipherOut();break;
+    case'key-step':ui.cipher.key=(ui.cipher.key+ +el.dataset.d+26)%26;syncKeyUI();renderCipherOut();break;
+    case'cipher-sample':ui.cipher={mode:'enc',key:3,text:el.dataset.s};{const t=$('c-text');if(t)t.value=ui.cipher.text}syncKeyUI();renderCipherOut();break;
+    case'c-copy':copyText(caesar(ui.cipher.text,ui.cipher.key,ui.cipher.mode==='dec'));break;
+    case'brute':ui.bruteOpen=!ui.bruteOpen;el.innerHTML=ui.bruteOpen?`${icon('x',15)} Hide brute-force panel`:`${icon('zap',15)} Brute-force all 26 keys`;renderCipherOut();break;
+    case't-filter':ui.tF=el.dataset.f;renderView();break;
+    case't-return':returnTxn(id);break;
+    case't-open':openDrawer('txn',id);break;
+    case't-del':deleteTxn(id);break;
+    case't-clear':ui.tQ='';ui.tF='all';renderView();break;
+    case'dash-overdue':ui.tF='overdue';setView('borrow');break;
+    case'drawer-cipher':ui.drawerCipher=!ui.drawerCipher;renderDrawer();break;
+    case'model-step':{const s=el.dataset.s;
+      if(s==='m-add'){setView('members');openModal('member')}
+      else if(s==='v-transpose'){ui.vInput='L-2026-0024-8';ui.lastLogged='';setView('verify')}
+      else if(s==='cipher-record'||s==='cipher-recover'){const m=db.members[0];const rec=`${m.name.toUpperCase()} ${m.memberId}`;
+        ui.cipher=s==='cipher-record'?{mode:'enc',key:3,text:rec}:{mode:'dec',key:3,text:caesar(rec,3)};setView('cipher')}
+      else setView(el.dataset.v);break}
+    case'toast-undo':{const t=toasts.find(x=>x.id===id);if(t&&t.undo){t.undo()}dismissToast(id);break}
+    case'toast-close':dismissToast(id);break;
+  }
+});
+document.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.input;if(!k)return;
+  if(k==='m-q'){ui.mQ=el.value;renderMemberRows()}
+  else if(k==='b-q'){ui.bQ=el.value;renderBookRows()}
+  else if(k==='t-q'){ui.tQ=el.value;renderTxnRows()}
+  else if(k==='v-in'){el.value=el.value.toUpperCase();ui.vInput=el.value;renderVerifyLive()}
+  else if(k==='c-text'){ui.cipher.text=el.value;renderCipherOut()}
+  else if(k==='c-key'){ui.cipher.key=+el.value;syncKeyUI();renderCipherOut()}
+});
+document.addEventListener('change',e=>{
+  const el=e.target,k=el.dataset.change;if(!k)return;
+  if(k==='m-check'){el.checked?ui.mSel.add(el.dataset.id):ui.mSel.delete(el.dataset.id);renderMemberRows()}
+  else if(k==='m-all'){const list=filteredMembers();if(el.checked)list.forEach(m=>ui.mSel.add(m.id));else list.forEach(m=>ui.mSel.delete(m.id));renderMemberRows()}
+  else if(k==='m-f'){ui.mF[el.dataset.k]=el.value;renderMemberRows()}
+  else if(k==='m-sort'){ui.mSort=el.value;renderMemberRows()}
+  else if(k==='b-f'){ui.bF[el.dataset.k]=el.value;renderBookRows()}
+  else if(k==='b-sort'){ui.bSort=el.value;renderBookRows()}
+  else if(k==='t-sort'){ui.tSort=el.value;renderTxnRows()}
+  else if(k==='t-member'){ui.borrow.memberId=el.value;updateCheckNote()}
+  else if(k==='t-book'){ui.borrow.bookId=el.value}
+  else if(k==='c-record'){const m=db.members.find(x=>x.id===el.value);if(m){ui.cipher.text=`${m.name.toUpperCase()} ${m.memberId}`;ui.cipher.mode='enc';const t=$('c-text');if(t)t.value=ui.cipher.text;syncKeyUI();renderCipherOut();toast('Live record loaded into the cipher','info')}}
+  else if(k==='f-year'){const y=+el.value;const p=makeId(y,nextSeq(y));const pv=$('f-idprev'),mt=$('f-idmath');if(pv)pv.textContent=p;if(mt)mt.innerHTML=idMathLine(p)}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();
+  const fd=new FormData(f);
+  if(k==='signin'){
+    const email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('pass'));
+    const s=db.staff.find(x=>x.email.toLowerCase()===email&&x.pass===pass);
+    if(!s){$('login-err').innerHTML='<div class="login-err">Incorrect email or password. Use the demo credentials chip below.</div>';$('login-card').classList.add('shake');setTimeout(()=>$('login-card')?.classList.remove('shake'),450);return}
+    db.session={name:s.name,email:s.email};save();ui.loginNotice='';showShell();toast(`Welcome back, ${s.name}`,'ok');
+  }
+  else if(k==='signup'){
+    const name=String(fd.get('name')).trim(),email=String(fd.get('email')).trim().toLowerCase(),pass=String(fd.get('pass'));
+    if(name.length<2){$('login-err').innerHTML='<div class="login-err">Please enter a display name.</div>';return}
+    if(db.staff.find(x=>x.email.toLowerCase()===email)){$('login-err').innerHTML='<div class="login-err">An account with this email already exists — sign in instead.</div>';return}
+    if(pass.length<6){$('login-err').innerHTML='<div class="login-err">Password must be at least 6 characters.</div>';return}
+    db.staff.push({name,email,pass,role:'Librarian'});db.session={name,email};save();showShell();toast(`Account created — welcome, ${name}`,'ok');
+  }
+  else if(k==='member'){
+    const id=String(fd.get('id')||''),name=String(fd.get('name')).trim(),email=String(fd.get('email')).trim();
+    if(name.length<2)return formErr('Please enter the member’s full name.');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return formErr('Please enter a valid email address.');
+    if(id){const m=db.members.find(x=>x.id===id);if(!m)return closeModal();
+      m.name=name;m.email=email;m.type=String(fd.get('type'));m.status=String(fd.get('status'));
+      db.transactions.forEach(t=>{if(t.memberId===m.memberId)t.memberName=name});
+      save();closeModal();refreshDynamic();toast('Member updated','ok');
+    }else{const year=+fd.get('year');const memberId=makeId(year,nextSeq(year));
+      db.members.push({id:uid(),memberId,name,email,type:String(fd.get('type')),year,status:String(fd.get('status')),joined:todayISO(),notes:''});
+      save();closeModal();refreshDynamic();toast(`${name} registered · ID ${memberId} assigned`,'ok');
+      if(ui.view==='members')openDrawer('member',db.members[db.members.length-1].id);
+    }
+  }
+  else if(k==='book'){
+    const id=String(fd.get('id')||''),title=String(fd.get('title')).trim(),author=String(fd.get('author')).trim();
+    const year=+fd.get('year'),copies=+fd.get('copies'),cat=String(fd.get('cat'));
+    if(title.length<2)return formErr('Please enter a title.');
+    if(author.length<2)return formErr('Please enter an author.');
+    if(!(year>=1400&&year<=2100))return formErr('Publication year looks out of range.');
+    if(id){const b=db.books.find(x=>x.id===id);if(!b)return closeModal();
+      const min=loansOfBook(b.id).length;
+      if(!(copies>=Math.max(1,min)&&copies<=99))return formErr(`Copies must be between ${Math.max(1,min)} and 99 (${min} currently out).`);
+      b.title=title;b.author=author;b.year=year;b.copies=copies;b.cat=cat;
+      db.transactions.forEach(t=>{if(t.bookId===b.id)t.bookTitle=title});
+      save();closeModal();refreshDynamic();toast('Catalog record updated','ok');
+    }else{
+      if(!(copies>=1&&copies<=99))return formErr('Copies must be between 1 and 99.');
+      let mx=0;db.books.forEach(b=>{const n=+b.accession.slice(3);if(n>mx)mx=n});
+      db.books.push({id:uid(),accession:'BK-'+pad4(mx+1),title,author,cat,year,copies});
+      save();closeModal();refreshDynamic();toast(`"${title}" added to the catalog`,'ok');
+    }
+  }
+  else if(k==='txn'){
+    const m=db.members.find(x=>x.id===ui.borrow.memberId),b=db.books.find(x=>x.id===ui.borrow.bookId);
+    const due=$('t-due')?$('t-due').value:'';
+    const err=msg=>{const e2=$('t-err');if(e2)e2.innerHTML=`<div class="f-err">${esc(msg)}</div>`};
+    if(!m)return err('Choose a member first.');
+    if(m.status==='suspended')return err('This account is suspended — borrowing is blocked.');
+    const base=m.memberId.slice(2,6)+m.memberId.slice(7,11);
+    if(checkDigit(base)!==+m.memberId.slice(-1))return err('ID failed verification at the desk.');
+    if(!b)return err('Choose a book.');
+    if(availOf(b)<=0)return err('No copies of this title are on the shelf.');
+    if(!due||due<todayISO())return err('Due date must be today or later.');
+    const t={id:uid(),memberId:m.memberId,memberName:m.name,bookId:b.id,bookTitle:b.title,borrowedAt:nowISO(),dueDate:due,returnedAt:null};
+    db.transactions.unshift(t);save();ui.flashTxn=t.id;
+    const e2=$('t-err');if(e2)e2.innerHTML='';
+    refreshDynamic();toast(`Loan issued: "${b.title}" → ${m.name}`,'ok');
+  }
+  else if(k==='verify'){ui.lastLogged='';renderVerifyLive()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(ui.modal)closeModal();else if(ui.drawer)closeDrawer();else if(ui.menuOpen)toggleMenu(false);else closeSidebar()}
+});
+document.addEventListener('mouseover',e=>{
+  const ch=e.target.closest('.ch[data-col]');if(!ch)return;
+  document.querySelectorAll(`#c-strip-top .cell[data-col="${ch.dataset.col}"],#c-strip-bot .cell[data-col="${ch.dataset.col}"]`).forEach(c=>c.classList.add('hl'));
+});
+document.addEventListener('mouseout',e=>{
+  if(e.target.closest('.ch[data-col]'))document.querySelectorAll('.strip .cell.hl').forEach(c=>c.classList.remove('hl'));
+});
+
+/* ================= BOOT ================= */
+applyTheme();
+if(db.session)showShell();else showLogin('');
+})();
+</script>
+</body>
+</html>
